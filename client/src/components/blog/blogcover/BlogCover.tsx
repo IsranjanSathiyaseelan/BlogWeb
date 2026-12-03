@@ -1,20 +1,15 @@
 import "./BlogCover.css";
 
-/* ============================================================
-   GRADIENT PRESETS  (9 beautiful multi-stop gradients)
-   Each entry is the full CSS linear-gradient(...) string minus
-   the leading "linear-gradient(" — just the angle + stops.
-============================================================ */
 const GRADIENTS = [
-  "135deg, #667eea 0%, #764ba2 100%", // Indigo / Violet
-  "135deg, #0ea5e9 0%, #06b6d4 50%, #14b8a6 100%", // Teal / Cyan
-  "135deg, #f43f5e 0%, #ec4899 100%", // Rose / Pink
-  "135deg, #f59e0b 0%, #ef4444 100%", // Amber / Orange
-  "135deg, #22c55e 0%, #14b8a6 100%", // Green / Teal
-  "135deg, #8b5cf6 0%, #3b82f6 100%", // Purple / Blue
-  "135deg, #334155 0%, #1e293b 100%", // Slate / Dark
-  "135deg, #fb923c 0%, #eab308 100%", // Coral / Gold
-  "135deg, #34d399 0%, #059669 100%", // Mint / Emerald
+  "135deg, #3d3d3d 0%, #0b0b0b 100%",
+  "135deg, #303030 0%, #202020 50%, #121212 100%",
+  "135deg, #474747 0%, #191919 100%",
+  "135deg, #242424 0%, #080808 100%",
+  "135deg, #151515 0%, #393939 100%",
+  "135deg, #222 0%, #3c3c3c 100%",
+  "135deg, #111 0%, #2f2f2f 100%",
+  "135deg, #3a3a3a 0%, #1c1c1c 100%",
+  "135deg, #181818 0%, #0a0a0a 100%",
 ];
 
 /* ============================================================
@@ -231,7 +226,7 @@ const BlogCover = ({
 
 /* ============================================================
    HELPER – parse gradient stop colours from the preset string
-   e.g. "135deg, #667eea 0%, #764ba2 100%"
+   e.g. "135deg, #303030 0%, #121212 100%"
 ============================================================ */
 interface ColorStop {
   color: string;

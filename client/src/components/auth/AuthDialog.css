@@ -1,0 +1,130 @@
+.auth-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--auth-action-border, var(--color-primary));
+  border-radius: 999px;
+  background: var(--auth-action-color);
+  color: var(--auth-action-ink, var(--color-surface));
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.auth-action--signin {
+  --auth-action-color: var(--color-surface);
+  --auth-action-hover: var(--color-subtle);
+  --auth-action-ink: var(--color-primary);
+  --auth-action-border: var(--color-control-border);
+}
+
+.auth-action--signup {
+  --auth-action-color: var(--color-primary);
+  --auth-action-hover: var(--color-primary-hover);
+}
+
+.auth-action:hover:not(:disabled) {
+  background: var(--auth-action-hover);
+}
+
+.auth-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.auth-form {
+  padding: 0.25rem;
+  color: #333;
+}
+
+.auth-title {
+  margin: 0 2rem 1.5rem 0;
+  font-size: clamp(1.6rem, 5vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+
+.auth-fields,
+.auth-field {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.auth-field {
+  gap: 0.4rem;
+}
+
+.auth-field label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.auth-field input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 0.55rem;
+  background: #fafafa;
+  color: inherit;
+  font: inherit;
+}
+
+.auth-field input:focus-visible {
+  outline-offset: 1px;
+}
+
+.auth-fields .auth-action {
+  width: 100%;
+  border-radius: 0.6rem;
+  box-shadow: none;
+}
+
+.auth-hint,
+.auth-error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.auth-error {
+  padding: 0.6rem 0.75rem;
+  border-inline-start: 3px solid var(--color-primary);
+  border-radius: 0.5rem;
+  background: #f5f5f5;
+  color: #444;
+}
+
+.auth-switch {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 0.35rem;
+  margin-top: 1rem;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.auth-switch button {
+  min-height: 32px;
+  padding: 0.15rem;
+  border: 0;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.auth-switch button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

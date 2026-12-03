@@ -1,7 +1,5 @@
 import type {
   ButtonHTMLAttributes,
-  CSSProperties,
-  FormEvent,
   ReactNode,
 } from "react";
 
@@ -24,14 +22,6 @@ export interface ModalProps {
   children: ReactNode;
 }
 
-export interface SignInProps {
-  onClose: () => void;
-}
-
-export interface SignUpProps {
-  onClose: () => void;
-}
-
 export interface BlogCardProps {
   title: string;
   description: string;
@@ -44,7 +34,3 @@ export interface BlogCardProps {
   postId?: number | string;
   isDummy?: boolean;
 }
-
-export type SignFormEvent = FormEvent<HTMLFormElement>;
-
-export type DrawerAnimationStyle = CSSProperties;

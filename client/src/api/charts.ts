@@ -33,8 +33,8 @@ export interface UserGrowthPoint {
  * activity trend chart.
  * GET /charts/admin/activity
  */
-export const fetchAdminActivityChart = async (): Promise<AdminMonthlyActivityPoint[]> => {
-  const { data } = await api.get(ENDPOINTS.charts.adminActivity);
+export const fetchAdminActivityChart = async (signal?: AbortSignal): Promise<AdminMonthlyActivityPoint[]> => {
+  const { data } = await api.get(ENDPOINTS.charts.adminActivity, { signal });
   return (data.monthlyActivity ?? []) as AdminMonthlyActivityPoint[];
 };
 
@@ -42,8 +42,8 @@ export const fetchAdminActivityChart = async (): Promise<AdminMonthlyActivityPoi
  * Fetches per-category post counts for the entire platform.
  * GET /charts/admin/categories
  */
-export const fetchAdminCategoryChart = async (): Promise<CategoryPoint[]> => {
-  const { data } = await api.get(ENDPOINTS.charts.adminCategories);
+export const fetchAdminCategoryChart = async (signal?: AbortSignal): Promise<CategoryPoint[]> => {
+  const { data } = await api.get(ENDPOINTS.charts.adminCategories, { signal });
   return (data.categoryDistribution ?? []) as CategoryPoint[];
 };
 
@@ -51,8 +51,8 @@ export const fetchAdminCategoryChart = async (): Promise<CategoryPoint[]> => {
  * Fetches monthly new user registrations and session counts.
  * GET /charts/admin/user-growth
  */
-export const fetchAdminUserGrowthChart = async (): Promise<UserGrowthPoint[]> => {
-  const { data } = await api.get(ENDPOINTS.charts.adminUserGrowth);
+export const fetchAdminUserGrowthChart = async (signal?: AbortSignal): Promise<UserGrowthPoint[]> => {
+  const { data } = await api.get(ENDPOINTS.charts.adminUserGrowth, { signal });
   return (data.userGrowth ?? []) as UserGrowthPoint[];
 };
 
@@ -62,8 +62,8 @@ export const fetchAdminUserGrowthChart = async (): Promise<UserGrowthPoint[]> =>
  * Fetches monthly article and view counts for the authenticated user.
  * GET /charts/user/activity
  */
-export const fetchUserActivityChart = async (): Promise<MonthlyActivityPoint[]> => {
-  const { data } = await api.get(ENDPOINTS.charts.userActivity);
+export const fetchUserActivityChart = async (signal?: AbortSignal): Promise<MonthlyActivityPoint[]> => {
+  const { data } = await api.get(ENDPOINTS.charts.userActivity, { signal });
   return (data.monthlyActivity ?? []) as MonthlyActivityPoint[];
 };
 
@@ -71,7 +71,7 @@ export const fetchUserActivityChart = async (): Promise<MonthlyActivityPoint[]> 
  * Fetches per-category post counts for the authenticated user.
  * GET /charts/user/categories
  */
-export const fetchUserCategoryChart = async (): Promise<CategoryPoint[]> => {
-  const { data } = await api.get(ENDPOINTS.charts.userCategories);
+export const fetchUserCategoryChart = async (signal?: AbortSignal): Promise<CategoryPoint[]> => {
+  const { data } = await api.get(ENDPOINTS.charts.userCategories, { signal });
   return (data.categoryDistribution ?? []) as CategoryPoint[];
 };

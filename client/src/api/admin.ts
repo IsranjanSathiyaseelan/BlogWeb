@@ -42,8 +42,8 @@ export async function logoutAdmin() {
   await api.post("/admin/logout");
 }
 
-export async function fetchAdminMetrics() {
-  const { data } = await api.get<AdminMetrics>(ENDPOINTS.admin.metrics);
+export async function fetchAdminMetrics(signal?: AbortSignal) {
+  const { data } = await api.get<AdminMetrics>(ENDPOINTS.admin.metrics, { signal });
   return data;
 }
 

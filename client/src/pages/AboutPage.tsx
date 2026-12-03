@@ -1,3 +1,4 @@
+import AuthLink from "../components/auth/AuthLink";
 import Button from "../components/common/button/Button";
 import { useNavigate } from "react-router-dom";
 import "./pages.css";
@@ -65,9 +66,9 @@ const AboutPage = () => {
           </p>
           <div className="about-bento-graphic-preview">
             <div className="about-code-snippet">
-              <span className="dot red" />
-              <span className="dot yellow" />
-              <span className="dot green" />
+              <span className="dot dot--light" />
+              <span className="dot dot--mid" />
+              <span className="dot dot--dark" />
               <code>import &#123; focus, clarity &#125; from "@blogweb/core";</code>
             </div>
           </div>
@@ -102,9 +103,7 @@ const AboutPage = () => {
             Our contributors are active software engineers and frontend architects sharing real-world production post-mortems and patterns.
           </p>
           <div className="about-bento-actions">
-            <Button type="button" onClick={() => navigate("/signup")}>
-              Join Community
-            </Button>
+            <AuthLink mode="signup" styled>Join Community</AuthLink>
           </div>
         </div>
       </section>
@@ -154,9 +153,7 @@ const AboutPage = () => {
           <Button type="button" onClick={() => navigate("/")}>
             Explore Articles
           </Button>
-          <Button type="button" variant="secondary" onClick={() => navigate("/signup")}>
-            Create Free Account
-          </Button>
+          <AuthLink mode="signup" styled>Create Free Account</AuthLink>
         </div>
       </section>
     </div>

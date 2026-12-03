@@ -8,6 +8,8 @@ export interface User {
 export interface Blog {
   id: string;
   title: string;
+  slug?: string;
+  category?: string;
   content: string;
   userId: string;
   createdAt: Date;

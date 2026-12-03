@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import AuthLink from "../../auth/AuthLink";
 import "./Footer.css";
 
 const Footer = () => {
@@ -111,8 +112,8 @@ const Footer = () => {
           <div className="footer-column">
             <h4 className="footer-column__title">Account</h4>
             <ul className="footer-column__links">
-              <li><Link to="/signin">Sign In</Link></li>
-              <li><Link to="/signup">Get Started</Link></li>
+              <li><AuthLink mode="signin">Sign in</AuthLink></li>
+              <li><AuthLink mode="signup">Sign up</AuthLink></li>
               <li><Link to="/dashboard">Writer Dashboard</Link></li>
               <li><Link to="/myblog">My Articles</Link></li>
             </ul>

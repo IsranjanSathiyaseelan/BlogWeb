@@ -9,7 +9,7 @@ BlogWeb is a modern full-stack blog application featuring a clean, blog-centric 
 - **Automatic Blog Cover Generation (`BlogCover.tsx`)**:
   - Replaces manual image uploads with dynamically generated, responsive SVG covers.
   - Deterministic color generation via djb2 string hashing on post ID/title (same post always gets the same gradient).
-  - 9 rich modern gradient presets layered with subtle decorative geometric shapes and animated hover scaling.
+  - 9 monochrome gradient presets layered with subtle decorative geometric shapes and animated hover scaling.
   - Sized adaptively with three variants: `card` (16:9 thumbnails), `spotlight` (homepage hero), and `hero` (article headers).
 
 - **Lightweight ML Recommendation System**:
@@ -178,23 +178,6 @@ cd server
 npx tsc
 node dist/index.js
 ```
-
----
-
-## Recommendation System Details
-
-The recommendation algorithm in `client/src/utils/recommendations.ts` operates as follows:
-
-1. **Document Representation**:
-   $$\text{Doc}(p) = 3 \times \text{Title} + 2 \times \text{Category} + 2 \times \text{Keywords} + \text{Excerpt} + \text{Description}$$
-2. **Text Preprocessing**: Lowercased, stripped of non-alphanumeric noise, and filtered through an English stopword dictionary.
-3. **Term Frequency (TF)**:
-   $$\text{TF}(t, d) = \frac{\text{count}(t, d)}{|d|}$$
-4. **Inverse Document Frequency (IDF)**:
-   $$\text{IDF}(t) = \ln\left(1 + \frac{N}{1 + \text{DF}(t)}\right) + 1$$
-5. **Cosine Similarity**:
-   $$\text{CosineSim}(V_A, V_B) = \frac{\sum_t V_A[t] \cdot V_B[t]}{\|V_A\| \|V_B\|}$$
-6. **Filtering & Ranking**: Filters out the active post ID/slug, deduplicates candidate IDs, and delivers the top 3–5 most relevant articles.
 
 ---
 

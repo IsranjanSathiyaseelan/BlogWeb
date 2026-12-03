@@ -11,6 +11,7 @@ const sanitizeUser = (user: { id: number; name: string; email: string; createdAt
 const formatBlog = (post: {
   id: number;
   title: string;
+  slug: string;
   content: string;
   category?: string | null;
   authorId: number;
@@ -18,6 +19,7 @@ const formatBlog = (post: {
 }) => ({
   id: String(post.id),
   title: post.title,
+  slug: post.slug,
   content: post.content,
   category: post.category || "Uncategorized",
   userId: String(post.authorId),
@@ -47,6 +49,7 @@ export const getUserDashboard = async (req: Request, res: Response) => {
     select: {
       id: true,
       title: true,
+      slug: true,
       content: true,
       category: true,
       authorId: true,

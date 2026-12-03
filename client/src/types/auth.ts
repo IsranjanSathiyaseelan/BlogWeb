@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+export type AuthMode = "signin" | "signup";
+
 export interface AuthUser {
   id: string;
   name: string;

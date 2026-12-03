@@ -3,10 +3,10 @@
   width: min(620px, 100%);
   border-style: dashed;
   border-width: 2px;
-  border-color: #cfe0f7;
+  border-color: #ddd;
   background:
-    radial-gradient(circle at top right, rgba(17, 99, 255, 0.12), transparent 52%),
-    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    radial-gradient(circle at top right, rgba(93, 93, 93, 0.12), transparent 52%),
+    linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
 }
 
 .not-found-panel h1 {

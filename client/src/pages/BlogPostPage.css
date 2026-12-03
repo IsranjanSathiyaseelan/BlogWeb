@@ -1,14 +1,4 @@
 /* =========================
-   DESIGN TOKENS (FIXED)
-========================= */
-:root {
-  --color-text: #111827;
-  --color-muted: #6b7280;
-  --color-primary: #4f46e5;
-  --color-primary-2: #7c3aed;
-}
-
-/* =========================
    PROGRESS BAR
 ========================= */
 .blog-post-progress {
@@ -19,7 +9,7 @@
   width: 100%;
   margin-bottom: 1.25rem;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.16);
+  background: rgba(161, 161, 161, 0.16);
   overflow: hidden;
 }
 
@@ -27,7 +17,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-2));
+  background: var(--color-primary);
   transition: width 120ms linear;
 }
 
@@ -91,7 +81,7 @@
 .blog-post-badge {
   padding: 0.45rem 0.8rem;
   border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(23, 23, 23, 0.12);
   color: var(--color-muted);
   font-size: 0.84rem;
   font-weight: 700;
@@ -100,7 +90,7 @@
 
 .blog-post-title {
   margin: 0;
-  color: #0f172a;
+  color: #111;
   font-size: clamp(2.6rem, 7.5vw, 4.6rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
@@ -208,14 +198,14 @@
 .blog-post-inline-code {
   padding: 0.1rem 0.34rem;
   border-radius: 6px;
-  background: rgba(15, 23, 42, 0.06);
-  color: #0f172a;
+  background: rgba(23, 23, 23, 0.06);
+  color: #111;
   font-family: ui-monospace, monospace;
 }
 
 .blog-post-code-block {
   margin: 1.5rem 0;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(23, 23, 23, 0.08);
   border-radius: 12px;
   background: transparent;
 }
@@ -224,7 +214,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0.6rem 0.85rem;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  border-bottom: 1px solid rgba(23, 23, 23, 0.06);
 }
 
 .blog-post-pre {
@@ -280,9 +270,9 @@
 }
 
 .blog-post-badge--dummy {
-  background: rgba(14, 165, 233, 0.09) !important;
-  color: #0284c7 !important;
-  border-color: rgba(14, 165, 233, 0.3) !important;
+  background: rgba(138, 138, 138, 0.09) !important;
+  color: #666 !important;
+  border-color: rgba(138, 138, 138, 0.3) !important;
 }
 
 /* =========================
@@ -310,7 +300,7 @@
 .blog-post-recommendations {
   margin-top: 3.5rem;
   padding-top: 2.5rem;
-  border-top: 1px solid rgba(226, 232, 240, 0.8);
+  border-top: 1px solid rgba(231, 231, 231, 0.8);
 }
 
 .recommendations-header {
@@ -322,8 +312,8 @@
   display: inline-block;
   padding: 4px 12px;
   border-radius: 9999px;
-  background: rgba(79, 70, 229, 0.08);
-  color: #4f46e5;
+  background: rgba(83, 83, 83, 0.08);
+  color: #555;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -334,13 +324,13 @@
 .recommendations-title {
   font-size: clamp(1.6rem, 3vw, 2.1rem);
   font-weight: 800;
-  color: #0f172a;
+  color: #111;
   margin: 0 0 0.5rem;
   letter-spacing: -0.025em;
 }
 
 .recommendations-subtitle {
-  color: var(--color-muted, #64748b);
+  color: var(--color-muted, #777);
   font-size: 0.975rem;
   margin: 0;
 }

@@ -154,7 +154,6 @@ const AdminPostsPage = () => {
                 <tr>
                   <td colSpan={5}>
                     <div className="admin-table-empty">
-                      <div className="admin-empty-icon">🔍</div>
                       <h3>No matching posts found</h3>
                       <p>
                         Try broadening your search term or clear the filter input.
@@ -208,7 +207,7 @@ const AdminPostsPage = () => {
                           onClick={() => handleDeletePost(post.id, post.title)}
                           disabled={deletingId !== null}
                         >
-                          {deletingId === post.id ? "Deleting..." : "🗑️ Delete"}
+                          {deletingId === post.id ? "Deleting..." : "Delete"}
                         </button>
                       </div>
                     </td>

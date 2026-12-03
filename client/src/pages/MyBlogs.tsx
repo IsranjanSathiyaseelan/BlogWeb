@@ -230,44 +230,34 @@ const MyBlogs: React.FC = () => {
             <div className="blog-manager__meta-bar">
               <div className="blog-manager__field">
                 <label htmlFor="category-select">Category</label>
-                <div className="input-with-icon">
-                  <span className="input-icon" aria-hidden="true">
-                    🏷️
-                  </span>
-                  <input
-                    id="category-select"
-                    readOnly={submitting}
-                    placeholder="e.g. Engineering, Design"
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, category: e.target.value }))
-                    }
-                  />
-                </div>
+                <input
+                  id="category-select"
+                  readOnly={submitting}
+                  placeholder="e.g. Engineering, Design"
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, category: e.target.value }))
+                  }
+                />
               </div>
 
               <div className="blog-manager__field">
                 <label htmlFor="read-time-input">Read Time (minutes)</label>
-                <div className="input-with-icon">
-                  <span className="input-icon" aria-hidden="true">
-                    ⏱️
-                  </span>
-                  <input
-                    id="read-time-input"
-                    readOnly={submitting}
-                    type="number"
-                    min={1}
-                    max={2147483647}
-                    value={form.readMinutes}
-                    onChange={(e) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        readMinutes: e.target.value,
-                      }))
-                    }
-                    required
-                  />
-                </div>
+                <input
+                  id="read-time-input"
+                  readOnly={submitting}
+                  type="number"
+                  min={1}
+                  max={2147483647}
+                  value={form.readMinutes}
+                  onChange={(e) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      readMinutes: e.target.value,
+                    }))
+                  }
+                  required
+                />
               </div>
             </div>
 
@@ -359,9 +349,6 @@ const MyBlogs: React.FC = () => {
           </div>
         ) : userPosts.length === 0 ? (
           <div className="myblogs__empty">
-            <div className="myblogs__empty-icon" aria-hidden="true">
-              ✍️
-            </div>
             <h3>No articles published yet</h3>
             <p>Use the editor above to craft your first post!</p>
           </div>
@@ -373,7 +360,7 @@ const MyBlogs: React.FC = () => {
                   <div className="blog-card__top">
                     <span className="blog-card__meta">{post.category}</span>
                     <span className="blog-card__readtime">
-                      ⏱ {post.readMinutes} min read
+                      {post.readMinutes} min read
                     </span>
                   </div>
                   <h3><Link to={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</Link></h3>

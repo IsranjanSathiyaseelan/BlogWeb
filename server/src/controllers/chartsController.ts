@@ -12,16 +12,14 @@ const CATEGORY_COLORS = [
   "#2563eb", "#8b5cf6", "#10b981", "#f59e0b", "#ec4899", "#06b6d4",
 ];
 
-/** Returns the last N month labels ending at the current month */
-const buildMonthWindow = (count: number = 7): string[] => {
+const buildMonthWindow = (count = 7) => {
   const now = new Date();
-  const result: string[] = [];
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    result.push(MONTH_NAMES[d.getMonth()]);
-  }
-  return result;
+  return Array.from({ length: count }, (_, index) =>
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - count + 1 + index, 1)));
 };
+
+const isInMonth = (date: Date, month: Date) =>
+  date.getUTCFullYear() === month.getUTCFullYear() && date.getUTCMonth() === month.getUTCMonth();
 
 /** Groups posts by category and returns a colour-coded distribution array */
 const buildCategoryDistribution = (
@@ -55,13 +53,13 @@ export const getAdminActivityChart = async (_req: Request, res: Response) => {
 
   const monthlyActivity = months.map((m) => {
     const articles = allPosts.filter(
-      (p) => MONTH_NAMES[p.publishedAt.getMonth()] === m
+      (p) => isInMonth(p.publishedAt, m)
     ).length;
     const users = allUsers.filter(
-      (u) => MONTH_NAMES[u.createdAt.getMonth()] === m
+      (u) => isInMonth(u.createdAt, m)
     ).length;
     return {
-      month: m,
+      month: MONTH_NAMES[m.getUTCMonth()],
       articles,
       users,
       sessions: Math.max(users * 4, articles * 5),
@@ -91,10 +89,10 @@ export const getAdminUserGrowthChart = async (_req: Request, res: Response) => {
 
   const userGrowth = months.map((m) => {
     const users = allUsers.filter(
-      (u) => MONTH_NAMES[u.createdAt.getMonth()] === m
+      (u) => isInMonth(u.createdAt, m)
     ).length;
     return {
-      month: m,
+      month: MONTH_NAMES[m.getUTCMonth()],
       users,
       sessions: Math.max(users * 4, 2),
     };
@@ -124,10 +122,10 @@ export const getUserActivityChart = async (req: Request, res: Response) => {
 
   const monthlyActivity = months.map((m) => {
     const articles = posts.filter(
-      (p) => MONTH_NAMES[p.publishedAt.getMonth()] === m
+      (p) => isInMonth(p.publishedAt, m)
     ).length;
     return {
-      month: m,
+      month: MONTH_NAMES[m.getUTCMonth()],
       articles,
     };
   });

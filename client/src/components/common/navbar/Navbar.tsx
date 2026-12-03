@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Button from "../button/Button";
-import Modal from "../modal/Modal";
-import SignIn from "../../../pages/auth/signin/SignIn";
-import SignUp from "../../../pages/auth/signup/SignUp";
+import AuthLink from "../../auth/AuthLink";
 import useAuth from "../../../hooks/useAuth";
 import { useSignOut } from "../../../hooks/useSignOut";
-import type { DrawerAnimationStyle, NavItem } from "../../../types/ui";
+import type { NavItem } from "../../../types/ui";
 import "./Navbar.css";
 
 const baseNavItems: NavItem[] = [
@@ -19,8 +17,6 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [isSignInOpen, setIsSignInOpen] = useState(false);
-  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const { user, logout } = useAuth();
   const { signOut, signingOut, error } = useSignOut(logout, () => setMenuOpen(false));
 
@@ -61,7 +57,7 @@ const Navbar = () => {
       <header
         className={`navbar-wrapper ${scrolled ? "navbar-wrapper--scrolled" : ""}`}
       >
-        <nav className="navbar" aria-label="Main Navigation">
+        <nav className={`navbar${user ? " navbar--signed-in" : ""}`} aria-label="Main navigation">
           {/* Logo */}
           <Link to="/" className="navbar-logo" aria-label="BlogWeb Homepage">
             <span className="navbar-logo__badge" aria-hidden="true">
@@ -102,11 +98,11 @@ const Navbar = () => {
             ))}
           </ul>
 
-          {/* Desktop User / Auth Actions */}
+          {/* Account actions */}
           <div className="navbar-actions">
             {user ? (
               <div className="navbar-user-group">
-                <div className="navbar-avatar" title={user.name}>
+                <div className="navbar-avatar" title={user.name} aria-hidden="true">
                   {user.name ? user.name.charAt(0).toUpperCase() : "U"}
                 </div>
                 <span className="navbar-user-name">{user.name}</span>
@@ -124,22 +120,12 @@ const Navbar = () => {
               </div>
             ) : (
               <div className="navbar-auth-group">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="navbar-btn navbar-btn--signin"
-                  onClick={() => setIsSignInOpen(true)}
-                >
+                <AuthLink mode="signin" styled className="navbar-btn navbar-btn--signin">
                   Sign in
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  className="navbar-btn navbar-btn--signup"
-                  onClick={() => setIsSignUpOpen(true)}
-                >
-                  Create account
-                </Button>
+                </AuthLink>
+                <AuthLink mode="signup" styled className="navbar-btn navbar-btn--signup">
+                  Sign up
+                </AuthLink>
               </div>
             )}
           </div>
@@ -174,8 +160,6 @@ const Navbar = () => {
           if (event.currentTarget === event.target) setMenuOpen(false);
         }}
       >
-        <div className="mobile-menu__glow" aria-hidden="true" />
-        
         <div className="mobile-menu__inner">
           {/* Top Brand / Close Bar */}
           <div className="mobile-menu__top">
@@ -230,12 +214,11 @@ const Navbar = () => {
             </div>
           )}
 
-          {/* Staggered Navigation Link Stack */}
+          {/* Mobile navigation links */}
           <ul className="mobile-menu__links">
-            {navItems.map((item: NavItem, i: number) => (
+            {navItems.map((item) => (
               <li
                 key={item.label}
-                style={{ "--i": i } as DrawerAnimationStyle}
                 className="mobile-menu__item"
               >
                 <NavLink
@@ -267,42 +250,18 @@ const Navbar = () => {
               </Button>
             ) : (
               <div className="mobile-menu__auth-stack">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="mobile-menu__btn mobile-menu__btn--signin"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setIsSignInOpen(true);
-                  }}
-                >
-                  Sign In
-                </Button>
-                <Button
-                  type="button"
-                  variant="primary"
-                  className="mobile-menu__btn mobile-menu__btn--signup"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setIsSignUpOpen(true);
-                  }}
-                >
-                  Create account
-                </Button>
+                <AuthLink mode="signin" styled className="mobile-menu__btn" onClick={() => setMenuOpen(false)}>
+                  Sign in
+                </AuthLink>
+                <AuthLink mode="signup" styled className="mobile-menu__btn" onClick={() => setMenuOpen(false)}>
+                  Sign up
+                </AuthLink>
               </div>
             )}
           </div>
         </div>
       </dialog>
 
-      {/* Auth Modals */}
-      <Modal label="Sign in" isOpen={isSignInOpen} onClose={() => setIsSignInOpen(false)}>
-        <SignIn onClose={() => setIsSignInOpen(false)} />
-      </Modal>
-
-      <Modal label="Create an account" isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)}>
-        <SignUp onClose={() => setIsSignUpOpen(false)} />
-      </Modal>
     </>
   );
 };

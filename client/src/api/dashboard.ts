@@ -6,8 +6,8 @@ type DashboardResponse = {
   blogs: Array<Omit<Blog, "createdAt"> & { createdAt: string }>;
 };
 
-export async function getUserDashboard(): Promise<{ user: User; blogs: Blog[] }> {
-  const { data } = await api.get<DashboardResponse>("/dashboard");
+export async function getUserDashboard(signal?: AbortSignal): Promise<{ user: User; blogs: Blog[] }> {
+  const { data } = await api.get<DashboardResponse>("/dashboard", { signal });
   return {
     user: { ...data.user, createdAt: new Date(data.user.createdAt) },
     blogs: data.blogs.map((blog) => ({ ...blog, createdAt: new Date(blog.createdAt) })),

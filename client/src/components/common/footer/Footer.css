@@ -1,13 +1,13 @@
 /* ==========================================================================
-   Editorial Footer — Sage, Cream, White & Charcoal Identity
+   Editorial Footer — Monochrome
    ========================================================================== */
 
 .footer {
-  background: linear-gradient(180deg, #fcfdfc 0%, #f4f6f4 100%);
-  color: #526660;
+  background: var(--color-subtle);
+  color: #666;
   padding: 64px 24px 32px;
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  border-top: 1px solid rgba(82, 121, 111, 0.16);
+  border-top: 1px solid rgba(112, 112, 112, 0.16);
   position: relative;
   overflow: hidden;
 }
@@ -30,7 +30,7 @@
   gap: 48px;
   flex-wrap: wrap;
   padding-bottom: 44px;
-  border-bottom: 1px solid rgba(82, 121, 111, 0.12);
+  border-bottom: 1px solid rgba(112, 112, 112, 0.12);
 }
 
 .footer-brand {
@@ -50,19 +50,19 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: rgba(82, 121, 111, 0.12);
-  border: 1px solid rgba(82, 121, 111, 0.2);
+  background: rgba(112, 112, 112, 0.12);
+  border: 1px solid rgba(112, 112, 112, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #406359;
+  color: #555;
   transition: transform 0.22s ease, background 0.22s ease;
 }
 
 
   .footer-logo:hover .footer-logo__badge {
     transform: rotate(-6deg) scale(1.06);
-    background: rgba(82, 121, 111, 0.18);
+    background: rgba(112, 112, 112, 0.18);
   }
 
   .footer-logo__icon {
@@ -73,12 +73,12 @@
   .footer-logo__text {
     font-size: 1.35rem;
     font-weight: 800;
-    color: #1c2826;
+    color: #222;
     letter-spacing: -0.03em;
   }
 
   .footer-logo__accent {
-    color: #406359;
+    color: #555;
     font-weight: 800;
     margin-left: 1px;
   }
@@ -86,7 +86,7 @@
   .footer-desc {
     font-size: 0.935rem;
     line-height: 1.65;
-    color: #526660;
+    color: #666;
     margin: 0 0 20px;
   }
 
@@ -102,22 +102,22 @@
     height: 38px;
     border-radius: 50%;
     background: #ffffff;
-    border: 1px solid rgba(82, 121, 111, 0.2);
-    color: #406359;
+    border: 1px solid rgba(112, 112, 112, 0.2);
+    color: #555;
     display: flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 2px 6px rgba(45, 74, 67, 0.04);
+    box-shadow: 0 2px 6px rgba(67, 67, 67, 0.04);
   }
 
   .footer-social-link:hover {
-    background: #3e6559;
+    background: #555;
     color: #ffffff;
-    border-color: #3e6559;
+    border-color: #555;
     transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(45, 74, 67, 0.18);
+    box-shadow: 0 6px 14px rgba(67, 67, 67, 0.18);
   }
 
   /* ==========================================================================
@@ -129,16 +129,16 @@
     background: #ffffff;
     padding: 24px;
     border-radius: 20px;
-    border: 1px solid rgba(82, 121, 111, 0.16);
-    box-shadow: 0 6px 24px -4px rgba(45, 74, 67, 0.05);
+    border: 1px solid rgba(112, 112, 112, 0.16);
+    box-shadow: 0 6px 24px -4px rgba(67, 67, 67, 0.05);
   }
 
   .footer-newsletter__badge {
     display: inline-block;
     padding: 3px 10px;
     border-radius: 9999px;
-    background: rgba(82, 121, 111, 0.1);
-    color: #3a5b52;
+    background: rgba(112, 112, 112, 0.1);
+    color: #555;
     font-size: 0.725rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -149,14 +149,14 @@
   .footer-newsletter__title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #1c2826;
+    color: #222;
     margin: 0 0 6px;
     letter-spacing: -0.015em;
   }
 
   .footer-newsletter__desc {
     font-size: 0.865rem;
-    color: #5c6e68;
+    color: #666;
     margin: 0 0 16px;
     line-height: 1.5;
   }
@@ -168,25 +168,25 @@
 
   .footer-newsletter__input {
     flex-grow: 1;
-    background: #fbfcfb;
-    border: 1px solid rgba(82, 121, 111, 0.22);
+    background: #fafafa;
+    border: 1px solid rgba(112, 112, 112, 0.22);
     border-radius: 9999px;
     padding: 11px 18px;
     font-size: 0.875rem;
-    color: #1c2826;
+    color: #222;
     outline: none;
     transition: all 0.2s ease;
     font-family: inherit;
   }
 
   .footer-newsletter__input:focus {
-    border-color: #406359;
+    border-color: #555;
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(82, 121, 111, 0.14);
+    box-shadow: 0 0 0 3px rgba(112, 112, 112, 0.14);
   }
 
   .footer-newsletter__btn {
-    background: linear-gradient(135deg, #476b61, #36534b);
+    background: linear-gradient(135deg, #666, #444);
     color: #ffffff;
     border: none;
     border-radius: 9999px;
@@ -196,23 +196,23 @@
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(54, 83, 75, 0.2);
+    box-shadow: 0 4px 12px rgba(76, 76, 76, 0.2);
     font-family: inherit;
   }
 
   .footer-newsletter__btn:hover {
     transform: translateY(-1px);
-    background: linear-gradient(135deg, #3d5d54, #2c443e);
-    box-shadow: 0 6px 16px rgba(54, 83, 75, 0.28);
+    background: linear-gradient(135deg, #555, #444);
+    box-shadow: 0 6px 16px rgba(76, 76, 76, 0.28);
   }
 
   .footer-newsletter__success {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #2e594e;
-    background: rgba(82, 121, 111, 0.1);
-    border: 1px solid rgba(82, 121, 111, 0.2);
+    color: #555;
+    background: rgba(112, 112, 112, 0.1);
+    border: 1px solid rgba(112, 112, 112, 0.2);
     padding: 10px 14px;
     border-radius: 12px;
     font-size: 0.865rem;
@@ -235,7 +235,7 @@
   .footer-column__title {
     font-size: 0.825rem;
     font-weight: 700;
-    color: #1c2826;
+    color: #222;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin: 0 0 16px;
@@ -252,14 +252,14 @@
 
   .footer-column__links a {
     text-decoration: none;
-    color: #5c6e68;
+    color: #666;
     font-size: 0.915rem;
     transition: color 0.18s ease, transform 0.18s ease;
     display: inline-block;
   }
 
   .footer-column__links a:hover {
-    color: #24423a;
+    color: #333;
     transform: translateX(3px);
     font-weight: 500;
   }
@@ -272,16 +272,16 @@
     justify-content: space-between;
     align-items: center;
     padding-top: 28px;
-    border-top: 1px solid rgba(82, 121, 111, 0.12);
+    border-top: 1px solid rgba(112, 112, 112, 0.12);
     font-size: 0.865rem;
-    color: #6b7e77;
+    color: #777;
     flex-wrap: wrap;
     gap: 16px;
   }
 
     .footer-copyright {
       margin: 0;
-      color: #5c6e68;
+      color: #666;
     }
 
     .footer-bottom__actions {
@@ -298,17 +298,17 @@
     }
 
     .footer-bottom__links a {
-      color: #5c6e68;
+      color: #666;
       text-decoration: none;
       transition: color 0.18s ease;
     }
 
     .footer-bottom__links a:hover {
-      color: #24423a;
+      color: #333;
     }
 
     .footer-sep {
-      color: rgba(82, 121, 111, 0.35);
+      color: rgba(112, 112, 112, 0.35);
       font-size: 0.8rem;
     }
 
@@ -318,23 +318,23 @@
       align-items: center;
       gap: 6px;
       background: #ffffff;
-      border: 1px solid rgba(82, 121, 111, 0.2);
-      color: #406359;
+      border: 1px solid rgba(112, 112, 112, 0.2);
+      color: #555;
       border-radius: 9999px;
       padding: 6px 14px;
       font-size: 0.825rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 2px 6px rgba(45, 74, 67, 0.04);
+      box-shadow: 0 2px 6px rgba(67, 67, 67, 0.04);
     }
 
     .footer-back-to-top:hover {
-      background: #3e6559;
+      background: #555;
       color: #ffffff;
-      border-color: #3e6559;
+      border-color: #555;
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(45, 74, 67, 0.15);
+      box-shadow: 0 4px 12px rgba(67, 67, 67, 0.15);
     }
 
     /* ==========================================================================
