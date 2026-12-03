@@ -158,13 +158,8 @@
    Desktop Actions & Authentication Controls
    ========================================================================== */
 .navbar-actions {
-  display: flex;
-  align-items: center;
-  margin-inline-start: auto;
-}
-
-.navbar--signed-in .navbar-actions {
   display: none;
+  align-items: center;
 }
 
 .navbar-auth-group {
@@ -450,15 +445,6 @@
     padding-inline: 12px;
   }
 
-  .navbar .navbar-btn.auth-action {
-    padding-inline: 0.8rem !important;
-    white-space: nowrap;
-  }
-
-  .navbar-auth-group {
-    gap: 0.35rem;
-  }
-
   .navbar-logo {
     gap: 0.45rem;
   }
@@ -468,28 +454,10 @@
   }
 }
 
-@media (max-width: 360px) {
-  .navbar {
-    gap: 0.35rem;
-  }
-
-  .navbar > .navbar-logo .navbar-logo__badge {
-    display: none;
-  }
-
-  .navbar .navbar-btn.auth-action {
-    padding-inline: 0.6rem !important;
-  }
-}
-
 @media (min-width: 900px) {
   .navbar-links,
-  .navbar--signed-in .navbar-actions {
-    display: flex;
-  }
-
   .navbar-actions {
-    margin-inline-start: 0;
+    display: flex;
   }
 
   .navbar-burger,

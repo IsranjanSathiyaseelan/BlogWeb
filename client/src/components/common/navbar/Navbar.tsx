@@ -57,7 +57,7 @@ const Navbar = () => {
       <header
         className={`navbar-wrapper ${scrolled ? "navbar-wrapper--scrolled" : ""}`}
       >
-        <nav className={`navbar${user ? " navbar--signed-in" : ""}`} aria-label="Main navigation">
+        <nav className="navbar" aria-label="Main navigation">
           {/* Logo */}
           <Link to="/" className="navbar-logo" aria-label="BlogWeb Homepage">
             <span className="navbar-logo__badge" aria-hidden="true">
