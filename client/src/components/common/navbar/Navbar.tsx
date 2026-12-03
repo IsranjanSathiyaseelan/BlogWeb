@@ -1,25 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Button from "../button/Button";
 import Modal from "../modal/Modal";
 import SignIn from "../../../pages/auth/signin/SignIn";
 import SignUp from "../../../pages/auth/signup/SignUp";
 import useAuth from "../../../hooks/useAuth";
+import { useSignOut } from "../../../hooks/useSignOut";
 import type { DrawerAnimationStyle, NavItem } from "../../../types/ui";
 import "./Navbar.css";
 
 const baseNavItems: NavItem[] = [
   { label: "Home", to: "/" },
-  { label: "Blogs", to: "/all-blogs" },
+  { label: "Archive", to: "/all-blogs" },
   { label: "About", to: "/about" },
 ];
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const { user, logout } = useAuth();
+  const { signOut, signingOut, error } = useSignOut(logout, () => setMenuOpen(false));
 
   const navItems: NavItem[] = user
     ? [
@@ -31,15 +34,25 @@ const Navbar = () => {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 15);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Prevent background scroll when mobile overlay menu is open
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
+    const menu = menuRef.current;
+    if (!menuOpen || !menu) return;
+
+    menu.showModal();
+    const desktop = window.matchMedia("(min-width: 900px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      document.body.style.overflow = "";
+      menu.close();
+      desktop.removeEventListener("change", closeOnDesktop);
     };
   }, [menuOpen]);
 
@@ -101,11 +114,13 @@ const Navbar = () => {
                   type="button"
                   variant="ghost"
                   className="navbar-btn navbar-btn--logout"
-                  onClick={logout}
+                  onClick={signOut}
+                  disabled={signingOut}
                   aria-label="Log out of account"
                 >
-                  Logout
+                  {signingOut ? "Signing out…" : "Sign out"}
                 </Button>
+                {error && <span role="alert">{error}</span>}
               </div>
             ) : (
               <div className="navbar-auth-group">
@@ -123,7 +138,7 @@ const Navbar = () => {
                   className="navbar-btn navbar-btn--signup"
                   onClick={() => setIsSignUpOpen(true)}
                 >
-                  Get Started
+                  Create account
                 </Button>
               </div>
             )}
@@ -136,6 +151,7 @@ const Navbar = () => {
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle Navigation Menu"
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
           >
             <span className="burger-line" />
             <span className="burger-line" />
@@ -145,9 +161,18 @@ const Navbar = () => {
       </header>
 
       {/* Redesigned Mobile Fullscreen Overlay Menu */}
-      <div
-        className={`mobile-overlay-menu ${menuOpen ? "mobile-overlay-menu--open" : ""}`}
-        aria-hidden={!menuOpen}
+      <dialog
+        ref={menuRef}
+        id="mobile-navigation"
+        className="mobile-overlay-menu"
+        aria-label="Navigation menu"
+        onCancel={(event) => {
+          event.preventDefault();
+          setMenuOpen(false);
+        }}
+        onClick={(event) => {
+          if (event.currentTarget === event.target) setMenuOpen(false);
+        }}
       >
         <div className="mobile-menu__glow" aria-hidden="true" />
         
@@ -201,7 +226,6 @@ const Navbar = () => {
               </div>
               <div className="mobile-user-info">
                 <span className="mobile-user-name">{user.name}</span>
-                <span className="mobile-user-status">Active Contributor</span>
               </div>
             </div>
           )}
@@ -222,7 +246,7 @@ const Navbar = () => {
                   onClick={() => setMenuOpen(false)}
                 >
                   <span>{item.label}</span>
-                  <span className="mobile-menu__link-arrow">→</span>
+                  <span className="mobile-menu__link-arrow" aria-hidden="true">→</span>
                 </NavLink>
               </li>
             ))}
@@ -230,17 +254,16 @@ const Navbar = () => {
 
           {/* Footer Actions / Auth Stack */}
           <div className="mobile-menu__footer">
+            {error && <p role="alert">{error}</p>}
             {user ? (
               <Button
                 type="button"
                 variant="secondary"
                 className="mobile-menu__btn mobile-menu__btn--logout"
-                onClick={() => {
-                  logout();
-                  setMenuOpen(false);
-                }}
+                onClick={signOut}
+                disabled={signingOut}
               >
-                Log Out of Account
+                {signingOut ? "Signing out…" : "Sign out"}
               </Button>
             ) : (
               <div className="mobile-menu__auth-stack">
@@ -249,8 +272,8 @@ const Navbar = () => {
                   variant="ghost"
                   className="mobile-menu__btn mobile-menu__btn--signin"
                   onClick={() => {
-                    setIsSignInOpen(true);
                     setMenuOpen(false);
+                    setIsSignInOpen(true);
                   }}
                 >
                   Sign In
@@ -260,24 +283,24 @@ const Navbar = () => {
                   variant="primary"
                   className="mobile-menu__btn mobile-menu__btn--signup"
                   onClick={() => {
-                    setIsSignUpOpen(true);
                     setMenuOpen(false);
+                    setIsSignUpOpen(true);
                   }}
                 >
-                  Get Started Free
+                  Create account
                 </Button>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </dialog>
 
       {/* Auth Modals */}
-      <Modal isOpen={isSignInOpen} onClose={() => setIsSignInOpen(false)}>
+      <Modal label="Sign in" isOpen={isSignInOpen} onClose={() => setIsSignInOpen(false)}>
         <SignIn onClose={() => setIsSignInOpen(false)} />
       </Modal>
 
-      <Modal isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)}>
+      <Modal label="Create an account" isOpen={isSignUpOpen} onClose={() => setIsSignUpOpen(false)}>
         <SignUp onClose={() => setIsSignUpOpen(false)} />
       </Modal>
     </>

@@ -1,99 +1,57 @@
-import adminApi from "./adminAxios";
+import api from "./axios";
 import { ENDPOINTS } from "./endpoints";
 
-
 export type AdminUser = {
-  id:number | string;
-  name:string;
-  email:string;
-  role?:string;
-  created_at:string;
-  updated_at:string;
-  blogCount?:number;
+  id: number | string;
+  name: string;
+  email: string;
+  role?: string;
+  created_at: string;
+  updated_at: string;
+  blogCount?: number;
 };
 
-
-
-export const loginAdmin = async (
-  email:string,
-  password:string
-) => {
-
-  const {data} = await adminApi.post(
-    ENDPOINTS.admin.login,
-    {
-      email,
-      password
-    }
-  );
-
-
-  return data as {
-    token:string;
-  };
+type AdminMetrics = {
+  totalUsers: number;
+  totalBlogs: number;
+  revenue?: number;
+  activeSessions?: number;
+  monthlyActivity?: Array<{
+    month: string;
+    articles: number;
+    views: number;
+    users: number;
+    sessions: number;
+  }>;
+  categoryDistribution?: Array<{
+    category: string;
+    count: number;
+    color: string;
+  }>;
 };
 
+export async function loginAdmin(email: string, password: string) {
+  await api.post(ENDPOINTS.admin.login, { email, password });
+}
 
+export async function verifyAdminSession(signal?: AbortSignal) {
+  await api.get(ENDPOINTS.admin.verify, { signal });
+}
 
-export const verifyAdminToken = async () => {
+export async function logoutAdmin() {
+  await api.post("/admin/logout");
+}
 
-  const {data} = await adminApi.get(
-    ENDPOINTS.admin.verify
-  );
-
-
+export async function fetchAdminMetrics() {
+  const { data } = await api.get<AdminMetrics>(ENDPOINTS.admin.metrics);
   return data;
-};
+}
 
+export async function fetchAdminUsers() {
+  const { data } = await api.get<{ users: AdminUser[] }>(ENDPOINTS.admin.users);
+  return data;
+}
 
-
-export const fetchAdminMetrics = async () => {
-  const { data } = await adminApi.get(
-    ENDPOINTS.admin.metrics
-  );
-
-  return data as {
-    totalUsers: number;
-    totalBlogs: number;
-    revenue?: number;
-    activeSessions?: number;
-    monthlyActivity?: Array<{
-      month: string;
-      articles: number;
-      views: number;
-      users: number;
-      sessions: number;
-    }>;
-    categoryDistribution?: Array<{
-      category: string;
-      count: number;
-      color: string;
-    }>;
-  };
-};
-
-
-
-export const fetchAdminUsers = async () => {
-
-  const {data} = await adminApi.get(
-    ENDPOINTS.admin.users
-  );
-
-
-  return data as {
-    users:AdminUser[];
-  };
-};
-
-
-
-export const deleteAdminUser = async (
-  id:number|string
-) => {
-
-  await adminApi.delete(
-    ENDPOINTS.admin.deleteUser(id)
-  );
-
-};
+export async function deleteAdminUser(id: number | string) {
+  await api.delete(ENDPOINTS.admin.deleteUser(id));
+}

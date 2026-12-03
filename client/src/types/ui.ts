@@ -18,6 +18,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 export interface ModalProps {
+  label: string;
   isOpen: boolean;
   onClose: () => void;
   children: ReactNode;

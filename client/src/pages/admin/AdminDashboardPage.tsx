@@ -60,8 +60,7 @@ const AdminDashboardPage = () => {
       setCategoryData(categories);
       setUserGrowthData(userGrowth);
 
-    } catch (err) {
-      console.error("Dashboard loading failed:", err);
+    } catch {
       setError("Unable to load dashboard data. Please try again.");
     } finally {
       setLoading(false);

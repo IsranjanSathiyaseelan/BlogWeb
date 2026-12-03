@@ -158,6 +158,18 @@
 .blog-post-heading {
   letter-spacing: -0.04em;
   line-height: 1.14;
+  scroll-margin-top: 7rem;
+}
+
+.blog-post-anchor {
+  margin-inline-start: 0.45em;
+  color: var(--color-primary);
+  font-size: 0.65em;
+  text-decoration: none;
+}
+
+.blog-post-anchor:hover {
+  text-decoration: underline;
 }
 
 .blog-post-heading--1 {

@@ -1,47 +1,41 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { verifyAdminToken } from "../../api/admin";
-
-const ADMIN_TOKEN_KEY = "blogweb_admin_token";
+import { verifyAdminSession } from "../../api/admin";
+import { requestStatus } from "../../api/requestStatus";
 
 const AdminGuard = () => {
   const location = useLocation();
-  const [checking, setChecking] = useState(true);
-  const [authorized, setAuthorized] = useState(false);
+  const [status, setStatus] = useState<"checking" | "authorized" | "signed-out" | "unavailable">("checking");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const token = localStorage.getItem(ADMIN_TOKEN_KEY);
+    const request = new AbortController();
+    verifyAdminSession(request.signal).then(
+      () => {
+        if (!request.signal.aborted) setStatus("authorized");
+      },
+      (error: unknown) => {
+        if (!request.signal.aborted) {
+          setStatus(requestStatus(error) === 401 ? "signed-out" : "unavailable");
+        }
+      },
+    );
+    return () => request.abort();
+  }, [attempt]);
 
-    if (!token) {
-      setAuthorized(false);
-      setChecking(false);
-      return;
-    }
-
-    const verify = async () => {
-      try {
-        await verifyAdminToken();
-        setAuthorized(true);
-      } catch (error) {
-        console.error("Admin token verification failed", error);
-        localStorage.removeItem(ADMIN_TOKEN_KEY);
-        setAuthorized(false);
-      } finally {
-        setChecking(false);
-      }
-    };
-
-    verify();
-  }, []);
-
-  if (checking) {
-    return <div>Checking admin access…</div>;
+  if (status === "checking") return <div className="page" role="status">Checking admin access…</div>;
+  if (status === "signed-out") return <Navigate to="/admin/login" replace state={{ from: location }} />;
+  if (status === "unavailable") {
+    return (
+      <div className="page">
+        <p role="alert">Unable to check your admin session.</p>
+        <button type="button" onClick={() => {
+          setStatus("checking");
+          setAttempt((current) => current + 1);
+        }}>Retry</button>
+      </div>
+    );
   }
-
-  if (!authorized) {
-    return <Navigate to="/admin/login" replace state={{ from: location }} />;
-  }
-
   return <Outlet />;
 };
 

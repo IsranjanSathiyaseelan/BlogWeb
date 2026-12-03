@@ -1,10 +1,12 @@
-﻿import { useState } from "react";
+﻿import { useId, useState } from "react";
+import { requestStatus } from "../../../api/requestStatus";
 import useAuth from "../../../hooks/useAuth";
 import Button from "../../../components/common/button/Button";
 import type { SignFormEvent, SignInProps } from "../../../types/ui";
 import "./SignIn.css";
 
 const SignIn = ({ onClose }: SignInProps) => {
+  const fieldId = useId();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -15,9 +17,18 @@ const SignIn = ({ onClose }: SignInProps) => {
     setError("");
 
     try {
-      await login({ email, password });
+      await login({ email: email.trim(), password });
       onClose();
-    } catch {
+    } catch (error) {
+      const status = requestStatus(error);
+      if (status === 429) {
+        setError("Too many attempts. Try again later.");
+        return;
+      }
+      if (status === 401) {
+        setError("The email or password is incorrect.");
+        return;
+      }
       setError("Unable to sign in. Please try again.");
     }
   };
@@ -25,14 +36,13 @@ const SignIn = ({ onClose }: SignInProps) => {
   return (
     <div className="auth-form">
       <h2 className="auth-title">Sign in</h2>
-      <p className="auth-subtitle">
-        Use any email and password to sign in for demo access.
-      </p>
 
       <form onSubmit={handleSubmit}>
         <div className="auth-field">
-          <label className="auth-label">Email</label>
+          <label className="auth-label" htmlFor={`${fieldId}-email`}>Email</label>
           <input
+            id={`${fieldId}-email`}
+            autoComplete="username"
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -43,8 +53,10 @@ const SignIn = ({ onClose }: SignInProps) => {
         </div>
 
         <div className="auth-field">
-          <label className="auth-label">Password</label>
+          <label className="auth-label" htmlFor={`${fieldId}-password`}>Password</label>
           <input
+            id={`${fieldId}-password`}
+            autoComplete="current-password"
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -54,7 +66,7 @@ const SignIn = ({ onClose }: SignInProps) => {
           />
         </div>
 
-        {error && <p className="auth-error">{error}</p>}
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
         <Button
           type="submit"

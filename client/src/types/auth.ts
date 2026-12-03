@@ -17,7 +17,7 @@ export interface AuthContextValue {
   loading: boolean;
   login: (credentials: AuthCredentials) => Promise<void>;
   signup: (credentials: AuthCredentials) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 export interface AuthProviderProps {

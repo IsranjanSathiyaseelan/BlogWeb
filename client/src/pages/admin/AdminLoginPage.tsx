@@ -2,9 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/common/button/Button";
 import { loginAdmin } from "../../api/admin";
+import { requestStatus } from "../../api/requestStatus";
 import "./AdminLoginPage.css";
-
-const ADMIN_TOKEN_KEY = "blogweb_admin_token";
 
 const AdminLoginPage = () => {
   const [email, setEmail] = useState("");
@@ -16,9 +15,10 @@ const AdminLoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from =
-    (location.state as { from?: { pathname: string } })?.from?.pathname ??
-    "/admin/dashboard";
+  const pathname = (location.state as { from?: { pathname: string } })?.from?.pathname;
+  const from = typeof pathname === "string" && /^\/admin\/(dashboard|posts|users)$/.test(pathname)
+    ? pathname
+    : "/admin/dashboard";
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,11 +26,15 @@ const AdminLoginPage = () => {
     setSubmitting(true);
 
     try {
-      const { token } = await loginAdmin(email, password);
-      localStorage.setItem(ADMIN_TOKEN_KEY, token);
+      await loginAdmin(email, password);
+      setPassword("");
       navigate(from, { replace: true });
-    } catch {
-      setError("Invalid administrative credentials. Please try again.");
+    } catch (error) {
+      if (requestStatus(error) === 429) {
+        setError("Too many attempts. Try again later.");
+      } else {
+        setError("Unable to sign in with those credentials.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -49,7 +53,7 @@ const AdminLoginPage = () => {
         </div>
 
         {error && (
-          <div className="admin-login-form__error">
+          <div className="admin-login-form__error" role="alert">
             <svg
               width="18"
               height="18"

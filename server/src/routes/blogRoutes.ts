@@ -13,6 +13,7 @@ const router = Router();
 
 router.get("/posts", getAllPosts);
 router.get("/posts/my", authMiddleware, getUserPosts);
+router.get("/posts/by-slug/:slug", getPostBySlug);
 router.get("/posts/:slug", getPostBySlug);
 router.post("/posts", authMiddleware, createPost);
 router.put("/posts/:id", authMiddleware, updatePost);

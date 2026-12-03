@@ -1,78 +1,98 @@
-import type { BlogPost } from "../types/blog";
+import type { BlogPost, CreateBlogPostInput, UpdateBlogPostInput } from "../types/blog";
 import api from "./axios";
 import { ENDPOINTS } from "./endpoints";
 
-export type CreateBlogPostPayload = Omit<
-  BlogPost,
-  "id" | "slug" | "publishedAt" | "featured" | "author" | "imageUrl"
-> & {
-  content: string[];
+type ApiPost = Pick<BlogPost, "id" | "slug" | "title" | "excerpt" | "featured" | "category"> & {
+  content: string | string[];
+  imageUrl?: string;
+  image_url?: string;
+  author?: string | { name?: string; email?: string };
+  author_name?: string;
+  authorId?: number;
+  author_id?: number;
+  authorEmail?: string;
+  author_email?: string;
+  publishedAt?: string;
+  published_at?: string;
+  readMinutes?: number;
+  read_minutes?: number;
 };
 
-export type UpdateBlogPostPayload = Partial<CreateBlogPostPayload>;
-
-const serializeContent = (content: string[] | string): string =>
-  typeof content === "string" ? content : content.join("\n");
-
-const normalizePost = (post: any): BlogPost => ({
+const normalizePost = (post: ApiPost): BlogPost => ({
   id: post.id,
   slug: post.slug,
   title: post.title,
   excerpt: post.excerpt,
-  content:
-    typeof post.content === "string"
-      ? post.content
-        .split(/\r?\n/)
-        .map((line: string) => line.trim())
-        .filter(Boolean)
-      : post.content,
+  content: typeof post.content === "string" ? post.content.split(/\r?\n/) : post.content,
   imageUrl: post.imageUrl ?? post.image_url ?? "",
-  author: typeof post.author === "string" ? post.author : (post.author?.name ?? post.author_name ?? `Author ${post.author_id ?? post.authorId}`),
-  authorEmail: post.authorEmail ?? post.author_email ?? post.author?.email ?? "",
-  publishedAt: post.publishedAt ?? post.published_at,
-  readMinutes: post.readMinutes ?? post.read_minutes,
+  author: typeof post.author === "string"
+    ? post.author
+    : post.author?.name ?? post.author_name ?? `Author ${post.author_id ?? post.authorId}`,
+  authorEmail: post.authorEmail ?? post.author_email ??
+    (typeof post.author === "object" ? post.author?.email : undefined),
+  authorId: post.authorId ?? post.author_id,
+  publishedAt: post.publishedAt ?? post.published_at ?? "",
+  readMinutes: post.readMinutes ?? post.read_minutes ?? 1,
   category: post.category,
   featured: post.featured,
 });
 
-export const getPosts = async (): Promise<BlogPost[]> => {
-  const response = await api.get(ENDPOINTS.posts.list);
-  return (response.data as any[]).map(normalizePost);
+const getPostPages = async (
+  endpoint: string,
+  signal?: AbortSignal,
+): Promise<BlogPost[]> => {
+  const limit = 100;
+  const posts = new Map<number, BlogPost>();
+  for (let offset = 0; ; offset += limit) {
+    const { data } = await api.get<ApiPost[]>(endpoint, {
+      params: { limit, offset },
+      signal,
+    });
+    data.forEach((post) => posts.set(post.id, normalizePost(post)));
+    if (data.length < limit) return [...posts.values()];
+  }
 };
 
-export const getPostBySlug = async (slug: string): Promise<BlogPost> => {
-  const response = await api.get(ENDPOINTS.posts.detailBySlug(slug));
-  return normalizePost(response.data);
+export const getPosts = (signal?: AbortSignal) =>
+  getPostPages(ENDPOINTS.posts.list, signal);
+
+export const getAdminPosts = (signal?: AbortSignal) =>
+  getPostPages("/admin/posts", signal);
+
+export const deleteAdminPost = async (id: number) => {
+  await api.delete("/admin" + ENDPOINTS.posts.detailById(id));
+};
+
+export const getPostBySlug = async (slug: string, signal?: AbortSignal): Promise<BlogPost> => {
+  const endpoint = slug === "my"
+    ? "/posts/by-slug/my"
+    : ENDPOINTS.posts.detailBySlug(encodeURIComponent(slug));
+  const { data } = await api.get<ApiPost>(endpoint, { signal });
+  return normalizePost(data);
 };
 
 export const getMyPosts = async (): Promise<BlogPost[]> => {
-  const response = await api.get(ENDPOINTS.posts.me);
-  return (response.data as any[]).map(normalizePost);
+  const { data } = await api.get<ApiPost[]>(ENDPOINTS.posts.me);
+  return data.map(normalizePost);
 };
 
-export const createPost = async (
-  payload: CreateBlogPostPayload,
-): Promise<BlogPost> => {
-  const response = await api.post(ENDPOINTS.posts.list, {
+export const createPost = async (payload: CreateBlogPostInput): Promise<BlogPost> => {
+  const { data } = await api.post<ApiPost>(ENDPOINTS.posts.list, {
     ...payload,
-    content: serializeContent(payload.content),
+    content: payload.content.join("\n"),
   });
-  return normalizePost(response.data);
+  return normalizePost(data);
 };
 
 export const updatePost = async (
-  id: number | string,
-  payload: UpdateBlogPostPayload,
+  id: number,
+  payload: UpdateBlogPostInput,
 ): Promise<BlogPost> => {
-  const body = {
+  const { data } = await api.put<ApiPost>(ENDPOINTS.posts.detailById(id), {
     ...payload,
-    ...(payload.content
-      ? { content: serializeContent(payload.content) }
-      : {}),
-  };
-
-  const response = await api.put(ENDPOINTS.posts.detailById(id), body);
-  return normalizePost(response.data);
+    content: payload.content?.join("\n"),
+  });
+  return normalizePost(data);
 };
 
 export const deletePost = async (id: number): Promise<void> => {

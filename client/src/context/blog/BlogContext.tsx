@@ -1,79 +1,77 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { BlogContext } from "./blogStore";
-import type {
-  BlogContextValue,
-  BlogPost,
-  CreateBlogPostInput,
-  UpdateBlogPostInput,
-} from "../../types/blog";
+import type { BlogContextValue, BlogPost, CreateBlogPostInput, UpdateBlogPostInput } from "../../types/blog";
 import * as postsApi from "../../api/posts";
 import dummyStories from "../../data/dummy.js";
 
-export { useBlog } from "./blogStore";
-
 export const BlogProvider = ({ children }: { children: ReactNode }) => {
-  const [posts, setPosts] = useState<BlogPost[]>(dummyStories);
+  const [publishedPosts, setPublishedPosts] = useState<BlogPost[]>([]);
+  const [feedStatus, setFeedStatus] = useState<BlogContextValue["feedStatus"]>("loading");
+  const [requestNumber, setRequestNumber] = useState(0);
+
+  const reloadPosts = useCallback(() => {
+    setFeedStatus("loading");
+    setRequestNumber((current) => current + 1);
+  }, []);
 
   useEffect(() => {
-    const loadPosts = async () => {
-      try {
-        const backendPosts = await postsApi.getPosts();
-        // Merge backend posts with dummy stories, avoiding ID collisions
-        const backendIds = new Set(backendPosts.map((p) => p.id));
-        const filteredDummy = dummyStories.filter(
-          (d) => !backendIds.has(d.id),
-        );
-        setPosts([...backendPosts, ...filteredDummy]);
-      } catch (error) {
-        console.error("Unable to load blog posts from backend:", error);
-        setPosts(dummyStories);
-      }
-    };
+    const request = new AbortController();
 
-    loadPosts();
-  }, []);
+    postsApi.getPosts(request.signal).then(
+      (posts) => {
+        if (request.signal.aborted) return;
+        setPublishedPosts(posts);
+        setFeedStatus("ready");
+      },
+      () => {
+        if (!request.signal.aborted) setFeedStatus("error");
+      },
+    );
 
+    return () => request.abort();
+  }, [requestNumber]);
+
+  const publishedSlugs = new Set(publishedPosts.map((post) => post.slug));
+  const posts = [...publishedPosts, ...dummyStories.filter((post) => !publishedSlugs.has(post.slug))]
+    .sort((first, second) => second.publishedAt.localeCompare(first.publishedAt));
   const featuredPosts = posts.filter((post) => post.featured);
+  const categories = [...new Map(posts.map((post) =>
+    [post.category.trim().toLowerCase(), post.category.trim()],
+  )).values()].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
-  const all = posts.map((post) => post.category);
-  const categories = ["All", ...Array.from(new Set(all))];
-
-  const getPostBySlug = useCallback(
-    (slug: string) => posts.find((post) => post.slug === slug),
-    [posts],
-  );
-
-  const createPost = useCallback(async (post: CreateBlogPostInput) => {
+  const createPost = async (post: CreateBlogPostInput) => {
     const created = await postsApi.createPost(post);
-    setPosts((current) => [created, ...current]);
+    setPublishedPosts((current) => [created, ...current.filter((item) => item.id !== created.id)]);
+    reloadPosts();
     return created;
-  }, []);
-
-  const updatePost = useCallback(
-    async (id: number, updates: UpdateBlogPostInput) => {
-      const updated = await postsApi.updatePost(id, updates);
-      setPosts((current) =>
-        current.map((post) => (post.id === id ? updated : post)),
-      );
-      return updated;
-    },
-    [],
-  );
-
-  const deletePost = useCallback(async (id: number) => {
-    await postsApi.deletePost(id);
-    setPosts((current) => current.filter((post) => post.id !== id));
-  }, []);
-
-  const value: BlogContextValue = {
-    posts,
-    featuredPosts,
-    categories,
-    getPostBySlug,
-    createPost,
-    updatePost,
-    deletePost,
   };
 
-  return <BlogContext.Provider value={value}>{children}</BlogContext.Provider>;
+  const updatePost = async (id: number, updates: UpdateBlogPostInput) => {
+    const updated = await postsApi.updatePost(id, updates);
+    setPublishedPosts((current) => current.map((post) => (post.id === id ? updated : post)));
+    reloadPosts();
+    return updated;
+  };
+
+  const deletePost = async (id: number) => {
+    await postsApi.deletePost(id);
+    setPublishedPosts((current) => current.filter((post) => post.id !== id));
+    reloadPosts();
+  };
+
+  return (
+    <BlogContext.Provider value={{
+      posts,
+      featuredPosts,
+      feedStatus,
+      reloadPosts,
+      categories,
+      getPostBySlug: (slug) => posts.find((post) => post.slug === slug),
+      createPost,
+      updatePost,
+      deletePost,
+    }}>
+      {children}
+    </BlogContext.Provider>
+  );
 };

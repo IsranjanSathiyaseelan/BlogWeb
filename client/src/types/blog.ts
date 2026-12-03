@@ -28,6 +28,7 @@ export interface BlogPost {
   imageUrl?: string;
   author: string;
   authorEmail?: string;
+  authorId?: number;
   publishedAt: string;
   publishedDate?: string;
   readMinutes: number;
@@ -50,6 +51,8 @@ export type UpdateBlogPostInput = Partial<
 export interface BlogContextValue {
   posts: BlogPost[];
   featuredPosts: BlogPost[];
+  feedStatus: "loading" | "ready" | "error";
+  reloadPosts: () => void;
   categories: string[];
   getPostBySlug: (slug: string) => BlogPost | undefined;
   createPost: (post: CreateBlogPostInput) => Promise<BlogPost>;

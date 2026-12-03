@@ -6,7 +6,8 @@
   "type": "commonjs",
   "scripts": {
     "server": "ts-node-dev --respawn --transpile-only src/index.ts",
-    "start": "ts-node src/index.ts"
+    "start": "ts-node --files src/index.ts",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",

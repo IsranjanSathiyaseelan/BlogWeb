@@ -1,6 +1,10 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { isAxiosError } from "axios";
+import { getPostBySlug as fetchPost } from "../api/posts";
+import type { BlogPost } from "../types/blog";
+import { formatPostDate } from "../utils/posts";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useBlog } from "../context/blog/BlogContext";
+import { useBlog } from "../context/blog/blogStore";
 import Button from "../components/common/button/Button";
 import BlogCover from "../components/blog/blogcover/BlogCover";
 import BlogCard from "../components/blog/blogcard/BlogCard";
@@ -20,13 +24,6 @@ const slugify = (value: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
-
-const formatPublishedDate = (value: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(value));
 
 const renderInlineContent = (text: string) => {
   const parts: ReactNode[] = [];
@@ -59,115 +56,110 @@ const renderInlineContent = (text: string) => {
 
 const buildContentBlocks = (content: string[]): ContentBlock[] => {
   const blocks: ContentBlock[] = [];
-  let paragraphIndex = 0;
+  const headingIds = new Set<string>();
+  const listPattern = /^(-|\*|\d+\.)\s+(.*)$/;
+  const lines = content.join("\n").split(/\r?\n/);
+  let fence: { code: string[]; language?: string } | undefined;
+  let previous: ContentBlock | undefined;
 
-  content.forEach((chunk) => {
-    const trimmedChunk = chunk.trim();
-
-    if (!trimmedChunk) {
-      return;
+  for (const line of lines) {
+    const text = line.trim();
+    const id = `block-${blocks.length}`;
+    if (fence) {
+      if (text === "```") {
+        blocks.push({ type: "code", code: fence.code.join("\n"), language: fence.language, id });
+        fence = undefined;
+      } else {
+        fence.code.push(line);
+      }
+      continue;
     }
 
-    if (trimmedChunk.startsWith("```")) {
-      const lines = trimmedChunk.split("\n");
-      const language = lines[0].replace(/^```/, "").trim() || undefined;
-      const code = lines
-        .slice(1)
-        .join("\n")
-        .replace(/```\s*$/, "")
-        .trimEnd();
-
-      blocks.push({
-        type: "code",
-        code,
-        language,
-        id: `code-${blocks.length}`,
-      });
-      return;
+    if (text.startsWith("```")) {
+      previous = undefined;
+      fence = { code: [], language: text.slice(3).trim() || undefined };
+      continue;
+    }
+    if (!text) {
+      previous = undefined;
+      continue;
     }
 
-    const segments = trimmedChunk.split(/\n{2,}/);
-
-    segments.forEach((segment) => {
-      const text = segment.trim();
-
-      if (!text) {
-        return;
-      }
-
-      const headingMatch = text.match(/^(#{1,3})\s+(.*)$/);
-      if (headingMatch) {
-        blocks.push({
-          type: "heading",
-          level: headingMatch[1].length as 1 | 2 | 3,
-          text: headingMatch[2].trim(),
-          id: slugify(headingMatch[2].trim()) || `section-${blocks.length}`,
-        });
-        return;
-      }
-
-      const quoteLines = text
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      if (
-        quoteLines.length > 0 &&
-        quoteLines.every((line) => line.startsWith(">"))
-      ) {
-        blocks.push({
-          type: "quote",
-          text: quoteLines.map((line) => line.replace(/^>\s?/, "")).join(" "),
-          id: `quote-${blocks.length}`,
-        });
-        return;
-      }
-
-      const listLines = text
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-      if (
-        listLines.length > 1 &&
-        listLines.every((line) => /^(?:-\s+|\*\s+|\d+\.\s+)/.test(line))
-      ) {
-        const ordered = /^\d+\.\s+/.test(listLines[0]);
-
-        blocks.push({
-          type: "list",
-          ordered,
-          items: listLines.map((line) =>
-            line.replace(/^(?:-\s+|\*\s+|\d+\.\s+)/, ""),
-          ),
-          id: `list-${blocks.length}`,
-        });
-        return;
-      }
-
+    const heading = text.match(/^(#{1,3})\s+(.*)$/);
+    if (heading) {
+      const base = slugify(heading[2]) || "section";
+      let anchor = base;
+      for (let suffix = 2; headingIds.has(anchor); suffix++) anchor = `${base}-${suffix}`;
+      headingIds.add(anchor);
       blocks.push({
-        type: "paragraph",
-        text,
-        id: `paragraph-${paragraphIndex++}`,
+        type: "heading",
+        level: heading[1].length as 1 | 2 | 3,
+        text: heading[2],
+        id: anchor,
       });
-    });
-  });
+      previous = undefined;
+      continue;
+    }
 
+    const list = text.match(listPattern);
+    if (list) {
+      const ordered = list[1].endsWith(".");
+      if (previous?.type === "list" && previous.ordered === ordered) {
+        previous.items.push(list[2]);
+      } else {
+        blocks.push({ type: "list", ordered, items: [list[2]], id });
+      }
+    } else if (text.startsWith(">")) {
+      const quote = text.slice(1).trimStart();
+      if (previous?.type === "quote") previous.text += ` ${quote}`;
+      else blocks.push({ type: "quote", text: quote, id });
+    } else {
+      blocks.push({ type: "paragraph", text, id });
+    }
+    previous = blocks.at(-1);
+  }
+
+  if (fence) {
+    blocks.push({ type: "code", code: fence.code.join("\n"), language: fence.language, id: `block-${blocks.length}` });
+  }
   return blocks;
 };
 
-const BlogPostPage = () => {
-  const { slug } = useParams();
-  const { getPostBySlug, posts } = useBlog();
-  const navigate = useNavigate();
-  const [readingProgress, setReadingProgress] = useState(0);
-  const [copiedCodeBlock, setCopiedCodeBlock] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
+type PostRequest = { status: "loading" | "missing" | "error" } |
+  { status: "ready"; post: BlogPost };
 
-  const post = slug ? getPostBySlug(slug) : undefined;
-  const formattedPublishedDate = post
-    ? formatPublishedDate(post.publishedAt)
-    : "";
+const BlogPostPage = () => {
+  const { slug = "" } = useParams();
+  return <ArticleReader key={slug} slug={slug} />;
+};
+
+function ArticleReader({ slug }: { slug: string }) {
+  const { getPostBySlug, posts } = useBlog();
+  const cached = getPostBySlug(slug);
+  const [request, setRequest] = useState<PostRequest>({ status: "loading" });
+  const [retry, setRetry] = useState(0);
+  const post = cached ?? (request.status === "ready" ? request.post : undefined);
+  const hasCachedPost = Boolean(cached);
+
+  useEffect(() => {
+    if (hasCachedPost) return;
+    const controller = new AbortController();
+    fetchPost(slug, controller.signal).then(
+      (article) => {
+        if (!controller.signal.aborted) setRequest({ status: "ready", post: article });
+      },
+      (error: unknown) => {
+        if (!controller.signal.aborted) {
+          setRequest({ status: isAxiosError(error) && error.response?.status === 404 ? "missing" : "error" });
+        }
+      },
+    );
+    return () => controller.abort();
+  }, [slug, hasCachedPost, retry]);
+
+  const [readingProgress, setReadingProgress] = useState(0);
+  const [copyStatus, setCopyStatus] = useState<{ id: string; copied: boolean } | null>(null);
+  const formattedPublishedDate = post ? formatPostDate(post.publishedAt, "long") : "";
   const contentBlocks = useMemo(
     () => (post ? buildContentBlocks(post.content) : []),
     [post],
@@ -183,10 +175,10 @@ const BlogPostPage = () => {
     return getRecommendedPosts(post, posts, 3);
   }, [post, posts]);
 
-  // Scroll to top when page opens
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    const anchor = window.location.hash.slice(1);
+    if (post && anchor) document.getElementById(anchor)?.scrollIntoView();
+  }, [post]);
 
   useEffect(() => {
     const updateProgress = () => {
@@ -212,37 +204,17 @@ const BlogPostPage = () => {
   }, []);
 
   useEffect(() => {
-    if (!copiedCodeBlock) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => setCopiedCodeBlock(null), 1600);
+    if (!copyStatus) return;
+    const timeout = window.setTimeout(() => setCopyStatus(null), 2200);
     return () => window.clearTimeout(timeout);
-  }, [copiedCodeBlock]);
+  }, [copyStatus]);
 
-  useEffect(() => {
-    if (!copiedLink) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => setCopiedLink(false), 1600);
-    return () => window.clearTimeout(timeout);
-  }, [copiedLink]);
-
-  const handleBack = () => {
-    if (window.history.length > 1) {
-      navigate(-1);
-    } else {
-      navigate("/");
-    }
-  };
-
-  const handleCopyCode = async (codeBlockId: string, code: string) => {
+  const handleCopyCode = async (id: string, code: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      setCopiedCodeBlock(codeBlockId);
+      setCopyStatus({ id, copied: true });
     } catch {
-      setCopiedCodeBlock(null);
+      setCopyStatus({ id, copied: false });
     }
   };
 
@@ -250,11 +222,18 @@ const BlogPostPage = () => {
     return (
       <div className="page">
         <section className="content-panel">
-          <h1>Post not found</h1>
-          <p>The article you are looking for does not exist.</p>
-          <Link to="/" className="text-link">
-            Return to home
-          </Link>
+          <h1>{request.status === "loading" ? "Loading article…" :
+            request.status === "missing" ? "Article not found" : "Article unavailable"}</h1>
+          {request.status === "error" && (
+            <>
+              <p>The article could not be loaded.</p>
+              <Button variant="secondary" onClick={() => {
+                setRequest({ status: "loading" });
+                setRetry((current) => current + 1);
+              }}>Retry</Button>
+            </>
+          )}
+          <p><Link to="/all-blogs" className="text-link">Browse the archive</Link></p>
         </section>
       </div>
     );
@@ -269,15 +248,8 @@ const BlogPostPage = () => {
       <div className="blog-post-shell">
         <header className="blog-post-hero">
           <div className="blog-post-breadcrumbs">
-            <Button
-              onClick={handleBack}
-              variant="ghost"
-              className="blog-post-back-button"
-            >
-              ← Back to blog list
-            </Button>
             <Link to="/all-blogs" className="blog-post-home-link">
-              All blogs
+              ← Article archive
             </Link>
           </div>
 
@@ -289,9 +261,9 @@ const BlogPostPage = () => {
               </span>
             )}
             <span className="blog-post-badge">{post.readMinutes} min read</span>
-            <span className="blog-post-badge">
-              Published {formattedPublishedDate}
-            </span>
+            {formattedPublishedDate && (
+              <time className="blog-post-badge" dateTime={post.publishedAt}>{formattedPublishedDate}</time>
+            )}
           </div>
 
           <h1 className="blog-post-title">{post.title}</h1>
@@ -316,11 +288,11 @@ const BlogPostPage = () => {
             <div className="blog-post-article-body">
               {contentBlocks.map((block) => {
                 if (block.type === "heading") {
-                  const HeadingTag = `h${block.level}` as const;
+                  const HeadingTag = (["h2", "h3", "h4"] as const)[block.level - 1];
 
                   return (
                     <div
-                      key={block.id}
+                      key={`heading-${block.id}`}
                       className={`blog-post-heading-wrap blog-post-heading-wrap--${block.level}`}
                     >
                       <HeadingTag
@@ -379,9 +351,10 @@ const BlogPostPage = () => {
                         <Button
                           variant="secondary"
                           className="blog-post-copy-button"
+                          aria-live="polite"
                           onClick={() => handleCopyCode(block.id, block.code)}
                         >
-                          {copiedCodeBlock === block.id ? "Copied" : "Copy"}
+                          {copyStatus?.id === block.id ? (copyStatus.copied ? "Copied" : "Copy failed") : "Copy"}
                         </Button>
                       </div>
                       <pre className="blog-post-pre">
@@ -412,24 +385,20 @@ const BlogPostPage = () => {
         {recommendedPosts.length > 0 && (
           <section className="blog-post-recommendations">
             <div className="recommendations-header">
-              <span className="recommendations-badge">Semantic Recommendations</span>
-              <h2 className="recommendations-title">Recommended Articles</h2>
-              <p className="recommendations-subtitle">
-                Related stories tailored to this topic based on ML content and keyword similarity.
-              </p>
+              <h2 className="recommendations-title">Related articles</h2>
             </div>
 
             <div className="recommendations-grid">
               {recommendedPosts.map((recPost) => (
                 <BlogCard
-                  key={recPost.id}
+                  key={recPost.slug}
                   title={recPost.title}
                   description={recPost.excerpt}
                   category={recPost.category}
                   publishedAt={recPost.publishedAt}
                   readMinutes={recPost.readMinutes}
                   layout="vertical"
-                  link={`/blog/${recPost.slug}`}
+                  link={`/blog/${encodeURIComponent(recPost.slug)}`}
                   postId={recPost.id}
                   isDummy={recPost.isDummy}
                 />
@@ -440,6 +409,6 @@ const BlogPostPage = () => {
       </div>
     </div>
   );
-};
+}
 
 export default BlogPostPage;

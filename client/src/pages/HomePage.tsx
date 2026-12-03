@@ -1,196 +1,118 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import BlogCard from "../components/blog/blogcard/BlogCard";
 import BlogCover from "../components/blog/blogcover/BlogCover";
 import Button from "../components/common/button/Button";
-import { useBlog } from "../context/blog/BlogContext";
-import type { BlogPost } from "../types/blog";
+import { useBlog } from "../context/blog/blogStore";
+import { formatPostDate, matchesPost } from "../utils/posts";
 import "./pages.css";
 import "./HomePage.css";
 
 const HomePage = () => {
-  const navigate = useNavigate();
-  const { posts, categories } = useBlog();
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const { posts, categories, featuredPosts, feedStatus, reloadPosts } = useBlog();
+  const [params, setParams] = useSearchParams();
+  const search = params.get("q") ?? "";
+  const category = params.get("topic") ?? "";
+  const filtering = Boolean(search.trim() || category);
+  const spotlight = filtering ? undefined : featuredPosts[0] ?? posts[0];
+  const visiblePosts = posts.filter((post) =>
+    post.slug !== spotlight?.slug && matchesPost(post, search, category),
+  );
 
-  const featuredStory = posts[0];
-
-  const filteredPosts = posts.filter((post) => {
-    const matchesCategory =
-      selectedCategory === "All" ||
-      post.category.toLowerCase() === selectedCategory.toLowerCase();
-
-    const query = searchQuery.toLowerCase().trim();
-    const matchesQuery =
-      !query ||
-      post.title.toLowerCase().includes(query) ||
-      post.excerpt.toLowerCase().includes(query) ||
-      post.author.toLowerCase().includes(query) ||
-      post.category.toLowerCase().includes(query);
-
-    return matchesCategory && matchesQuery;
-  });
+  const setFilter = (key: "q" | "topic", value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
 
   return (
-    <div className="page home-page home-minimal">
-      {/* REDESIGNED MODERN HERO HEADER */}
-      <section className="home-hero-modern">
-        <div className="home-hero-backdrop" aria-hidden="true">
-          <div className="home-hero-glow home-hero-glow--1" />
-          <div className="home-hero-glow home-hero-glow--2" />
+    <div className="page home-page">
+      <header className="home-intro">
+        <div>
+          <p className="home-kicker">The BlogWeb journal</p>
+          <h1>Ideas for people<br />who build.</h1>
         </div>
+        <div className="home-intro__aside">
+          <p>Practical guides and firsthand lessons on software, design, and the technology behind them.</p>
+          <Link to="/all-blogs">Browse the archive <span aria-hidden="true">↗</span></Link>
+        </div>
+      </header>
 
-        <div className="home-hero-container">
-          <div className="home-hero-badge">
-            <span className="home-hero-badge-dot" />
-            <span>Curated Editorial Insights</span>
+      <section aria-label="Find articles" className="home-filters">
+        <div className="home-search">
+          <label htmlFor="home-search">Search articles</label>
+          <div className="home-search__field">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 4.5 4.5" />
+            </svg>
+            <input id="home-search" type="search" placeholder="Title, topic, or author" value={search}
+              onChange={(event) => setFilter("q", event.target.value)} />
           </div>
-
-          <h1 className="home-hero-title">
-            Where thoughtful ideas <br />
-            <span className="home-hero-gradient-text">meet modern execution.</span>
-          </h1>
-          
-          <p className="home-hero-subtitle">
-            Explore battle-tested engineering post-mortems, design patterns, and practical guides written by builders for builders.
-          </p>
-
-          {/* Floating Search & Category Filter Bar */}
-          <div className="home-filter-dock">
-            <div className="home-search-box">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                aria-hidden="true"
-              >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <input
-                type="text"
-                placeholder="Search articles by title, keyword, or author..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="home-search-clear"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Clear search"
-                >
-                  ✕
-                </button>
-              )}
-            </div>
-
-            <div className="home-category-chips">
-              <button
-                type="button"
-                className={`category-chip ${
-                  selectedCategory === "All" ? "category-chip--active" : ""
-                }`}
-                onClick={() => setSelectedCategory("All")}
-              >
-                All Stories <span className="chip-count">({posts.length})</span>
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  className={`category-chip ${
-                    selectedCategory === cat ? "category-chip--active" : ""
-                  }`}
-                  onClick={() => setSelectedCategory(cat)}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
+        </div>
+        <div className="home-topic">
+          <label htmlFor="home-topic">Topic</label>
+          <select id="home-topic" value={category} onChange={(event) => setFilter("topic", event.target.value)}>
+            <option value="">All topics</option>
+            {category && !categories.includes(category) && <option value={category}>{category}</option>}
+            {categories.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
+          </select>
         </div>
       </section>
 
-      {/* FEATURED SPOTLIGHT ARTICLE (Shown when no search/category filter active) */}
-      {!searchQuery && selectedCategory === "All" && featuredStory && (
-        <section className="home-spotlight content-panel">
-          <div className="spotlight-badge">Featured Story</div>
-          <div className="spotlight-card" onClick={() => navigate(`/blog/${featuredStory.slug}`)}>
-            <div className="spotlight-image-wrapper">
-              <BlogCover
-                variant="spotlight"
-                title={featuredStory.title}
-                category={featuredStory.category}
-                postId={featuredStory.id}
-              />
+      {feedStatus === "error" && (
+        <div className="home-feed-notice" role="status">
+          <span>Published articles are temporarily unavailable.</span>
+          <Button variant="secondary" onClick={reloadPosts}>Retry</Button>
+        </div>
+      )}
+
+      {spotlight && (
+        <section aria-labelledby="spotlight-title">
+          <Link to={`/blog/${encodeURIComponent(spotlight.slug)}`} className="spotlight-card">
+            <div className="spotlight-image" aria-hidden="true">
+              <BlogCover variant="spotlight" title={spotlight.title} category={spotlight.category} postId={spotlight.id} />
             </div>
             <div className="spotlight-details">
+              <p className="home-kicker">Featured article <span aria-hidden="true">/</span> {spotlight.category}</p>
+              <h2 id="spotlight-title">{spotlight.title}</h2>
+              <p className="spotlight-excerpt">{spotlight.excerpt}</p>
               <div className="spotlight-meta">
-                <span className="spotlight-category">{featuredStory.category}</span>
-                <span>&bull;</span>
-                <span>{featuredStory.publishedAt}</span>
-                <span>&bull;</span>
-                <span>{featuredStory.readMinutes} min read</span>
+                <span>{spotlight.author}</span>
+                <time dateTime={spotlight.publishedAt}>{formatPostDate(spotlight.publishedAt)}</time>
+                <span>{spotlight.readMinutes} min read</span>
               </div>
-              <h2 className="spotlight-title">{featuredStory.title}</h2>
-              <p className="spotlight-excerpt">{featuredStory.excerpt}</p>
-              <div className="spotlight-author">
-                <span>By <strong>{featuredStory.author}</strong></span>
-                <span className="read-more-link">Read Story &rarr;</span>
-              </div>
+              <span className="spotlight-action">Read article <span aria-hidden="true">→</span></span>
             </div>
-          </div>
+          </Link>
         </section>
       )}
 
-      {/* MAIN BLOG FEED GRID */}
-      <section className="home-blogs-feed content-panel">
+      <section aria-labelledby="feed-title" className="home-feed">
         <div className="feed-header">
-          <h2>
-            {selectedCategory === "All" ? "Latest Articles" : `${selectedCategory} Articles`}
-          </h2>
-          <span className="result-counter">
-            Showing {filteredPosts.length} {filteredPosts.length === 1 ? "article" : "articles"}
-          </span>
+          <h2 id="feed-title">{filtering ? "Search results" : "Latest articles"}</h2>
+          <span role="status">{feedStatus === "loading" ? "Loading articles…" :
+            `${visiblePosts.length} ${visiblePosts.length === 1 ? "article" : "articles"}`}</span>
         </div>
-
-        {filteredPosts.length === 0 ? (
-          <div className="home-empty-feed">
-            <div className="empty-icon">📖</div>
-            <h3>No blogs match your filter</h3>
-            <p>Try clearing your search term or select a different category.</p>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("All");
-              }}
-            >
-              Reset Filters
-            </Button>
-          </div>
-        ) : (
+        {visiblePosts.length ? (
           <div className="card-grid">
-            {filteredPosts.map((post: BlogPost) => (
-              <BlogCard
-                key={post.id}
-                title={post.title}
-                description={post.excerpt}
-                category={post.category}
-                publishedAt={post.publishedAt}
-                readMinutes={post.readMinutes}
-                layout="vertical"
-                link={`/blog/${post.slug}`}
-                postId={post.id}
-                isDummy={post.isDummy}
-              />
+            {visiblePosts.map((post) => (
+              <BlogCard key={post.slug} title={post.title} description={post.excerpt} category={post.category}
+                publishedAt={post.publishedAt} readMinutes={post.readMinutes} postId={post.id}
+                link={`/blog/${encodeURIComponent(post.slug)}`} isDummy={post.isDummy} />
             ))}
+          </div>
+        ) : feedStatus !== "loading" && (
+          <div className="home-empty-feed">
+            <h3>{filtering ? "No matching articles" : "No articles yet"}</h3>
+            {filtering && (
+              <>
+                <p>Try another search term or topic.</p>
+                <Button variant="secondary" onClick={() => setParams({}, { replace: true, preventScrollReset: true })}>
+                  Clear filters
+                </Button>
+              </>
+            )}
           </div>
         )}
       </section>

@@ -1,15 +1,14 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { logoutAdmin } from "../../api/admin";
+import { useSignOut } from "../../hooks/useSignOut";
 import "./AdminLayout.css";
-
-const ADMIN_TOKEN_KEY = "blogweb_admin_token";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    localStorage.removeItem(ADMIN_TOKEN_KEY);
+  const { signOut, signingOut, error } = useSignOut(logoutAdmin, () => {
     navigate("/admin/login", { replace: true });
-  };
+  });
 
   return (
     <div className="admin-layout">
@@ -62,10 +61,12 @@ const AdminLayout = () => {
           <button
             type="button"
             className="admin-sidebar__logout"
-            onClick={handleLogout}
+            onClick={signOut}
+            disabled={signingOut}
           >
-            Sign Out
+            {signingOut ? "Signing out…" : "Sign out"}
           </button>
+          {error && <p role="alert">{error}</p>}
         </div>
       </aside>
 

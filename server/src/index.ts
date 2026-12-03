@@ -1,18 +1,18 @@
-import "dotenv/config";
 import { app } from "./app";
 import { prisma } from "./config/prisma";
-import { port } from "./config/env";
+import { port, production } from "./config/env";
 
 const startServer = async () => {
   try {
     await prisma.$connect();
     console.log("Database connected");
-  } catch (error) {
-    console.error("Database not connected. Check your DATABASE_URL:", error);
+  } catch {
+    console.error("Database connection failed");
     process.exit(1);
   }
 
-  const server = app.listen(port, () => {
+  const host = production ? (process.env.HOST || "127.0.0.1") : "127.0.0.1";
+  const server = app.listen(port, host, () => {
     console.log(`Server running on http://localhost:${port}`);
   });
 
@@ -25,8 +25,8 @@ const startServer = async () => {
 
   process.on("SIGINT", () => shutdown("SIGINT"));
   process.on("SIGTERM", () => shutdown("SIGTERM"));
-  process.on("unhandledRejection", async (reason) => {
-    console.error("Unhandled rejection:", reason);
+  process.on("unhandledRejection", async () => {
+    console.error("Unhandled server rejection");
     await shutdown("unhandledRejection");
   });
 };

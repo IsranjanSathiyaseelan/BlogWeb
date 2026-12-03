@@ -1,4 +1,3 @@
-import adminApi from "./adminAxios";
 import api from "./axios";
 import { ENDPOINTS } from "./endpoints";
 
@@ -27,7 +26,7 @@ export interface UserGrowthPoint {
   sessions: number;
 }
 
-// ─── Admin Chart API Calls (adminAxios – sends admin JWT) ─────────────────────
+// ─── Admin chart API calls ─────────────────────
 
 /**
  * Fetches monthly article, view, user, and session counts for the admin
@@ -35,7 +34,7 @@ export interface UserGrowthPoint {
  * GET /charts/admin/activity
  */
 export const fetchAdminActivityChart = async (): Promise<AdminMonthlyActivityPoint[]> => {
-  const { data } = await adminApi.get(ENDPOINTS.charts.adminActivity);
+  const { data } = await api.get(ENDPOINTS.charts.adminActivity);
   return (data.monthlyActivity ?? []) as AdminMonthlyActivityPoint[];
 };
 
@@ -44,7 +43,7 @@ export const fetchAdminActivityChart = async (): Promise<AdminMonthlyActivityPoi
  * GET /charts/admin/categories
  */
 export const fetchAdminCategoryChart = async (): Promise<CategoryPoint[]> => {
-  const { data } = await adminApi.get(ENDPOINTS.charts.adminCategories);
+  const { data } = await api.get(ENDPOINTS.charts.adminCategories);
   return (data.categoryDistribution ?? []) as CategoryPoint[];
 };
 
@@ -53,11 +52,11 @@ export const fetchAdminCategoryChart = async (): Promise<CategoryPoint[]> => {
  * GET /charts/admin/user-growth
  */
 export const fetchAdminUserGrowthChart = async (): Promise<UserGrowthPoint[]> => {
-  const { data } = await adminApi.get(ENDPOINTS.charts.adminUserGrowth);
+  const { data } = await api.get(ENDPOINTS.charts.adminUserGrowth);
   return (data.userGrowth ?? []) as UserGrowthPoint[];
 };
 
-// ─── User Chart API Calls (axios – sends user JWT) ────────────────────────────
+// ─── User chart API calls ────────────────────────────
 
 /**
  * Fetches monthly article and view counts for the authenticated user.

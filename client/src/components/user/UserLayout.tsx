@@ -1,22 +1,17 @@
 import React, { useState } from "react";
-import { Link, NavLink, useNavigate, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
+import { useSignOut } from "../../hooks/useSignOut";
 import "./UserLayout.css";
 
 const UserLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const navigate = useNavigate();
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
   const closeSidebar = () => setIsSidebarOpen(false);
 
-  const handleLogout = async () => {
-    if (logout) {
-      await logout();
-    }
-    navigate("/");
-  };
+  const { signOut, signingOut, error } = useSignOut(logout);
 
   return (
     <div className="dashboard-layout">
@@ -51,9 +46,10 @@ const UserLayout: React.FC = () => {
         </nav>
 
         <div className="sidebar-footer">
-          <button onClick={handleLogout} className="logout-btn">
-            <span>Sign Out</span>
+          <button type="button" onClick={signOut} disabled={signingOut} className="logout-btn">
+            <span>{signingOut ? "Signing out…" : "Sign out"}</span>
           </button>
+          {error && <p role="alert">{error}</p>}
         </div>
       </aside>
 

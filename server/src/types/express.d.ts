@@ -1,15 +1,10 @@
 import "express";
+import type { Session } from "../auth/session";
 
 declare global {
   namespace Express {
     interface Request {
-      user?: {
-        id: number;
-        role: string;
-        email?: string;
-      };
+      session?: Session;
     }
   }
 }
-
-export {};

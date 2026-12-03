@@ -46,30 +46,7 @@
   border-bottom: 1px solid #edf0f5;
 }
 
-.blog-manager__title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.blog-manager__badge {
-  width: fit-content;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: #eef2ff;
-  color: #4f46e5;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.7px;
-}
-
-.blog-manager__badge--editing {
-  background: #fff7ed;
-  color: #ea580c;
-}
-
-.blog-manager__header h2 {
+.blog-manager__header h1 {
   margin: 0;
   color: #172033;
   font-size: 25px;
@@ -510,7 +487,7 @@
     border-radius: 12px;
   }
 
-  .blog-manager__header h2 {
+  .blog-manager__header h1 {
     font-size: 21px;
   }
 

@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { getPosts, deletePost } from "../../api/posts";
+import { getAdminPosts, deleteAdminPost } from "../../api/posts";
+import { useBlog } from "../../context/blog/blogStore";
 import type { BlogPost } from "../../types/blog";
 import "./AdminPostsPage.css";
 
 const AdminPostsPage = () => {
+  const { reloadPosts } = useBlog();
+  const [actionError, setActionError] = useState("");
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -15,10 +18,9 @@ const AdminPostsPage = () => {
       try {
         setLoading(true);
         setError("");
-        const data = await getPosts();
+        const data = await getAdminPosts();
         setPosts(data);
-      } catch (err) {
-        console.error("Failed to fetch admin posts:", err);
+      } catch {
         setError("Unable to load posts list. Please try refreshing.");
       } finally {
         setLoading(false);
@@ -29,16 +31,17 @@ const AdminPostsPage = () => {
   }, []);
 
   const handleDeletePost = async (id: number, title: string) => {
-    if (!window.confirm(`Are you sure you want to delete post "${title}"?`)) {
+    if (deletingId !== null || !window.confirm(`Are you sure you want to delete post "${title}"?`)) {
       return;
     }
     try {
       setDeletingId(id);
-      await deletePost(id);
+      setActionError("");
+      await deleteAdminPost(id);
+      reloadPosts();
       setPosts((prev) => prev.filter((p) => p.id !== id));
-    } catch (err) {
-      console.error(err);
-      alert("Failed to delete post.");
+    } catch {
+      setActionError("Unable to delete the post. Please try again.");
     } finally {
       setDeletingId(null);
     }
@@ -65,6 +68,8 @@ const AdminPostsPage = () => {
           </p>
         </div>
       </header>
+
+      {actionError && <div className="admin-error-message" role="alert">{actionError}</div>}
 
       {/* Global Error */}
       {error && (
@@ -201,7 +206,7 @@ const AdminPostsPage = () => {
                           type="button"
                           className="admin-btn admin-btn--delete"
                           onClick={() => handleDeletePost(post.id, post.title)}
-                          disabled={deletingId === post.id}
+                          disabled={deletingId !== null}
                         >
                           {deletingId === post.id ? "Deleting..." : "🗑️ Delete"}
                         </button>

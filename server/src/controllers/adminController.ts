@@ -1,141 +1,79 @@
-import jwt from "jsonwebtoken";
-import { Request, Response } from "express";
+import type { Request, Response } from "express";
+import { readCredentials, safeEqual, verifyPassword } from "../auth/password";
+import { clearSession, setSession } from "../auth/session";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_PASSWORD_HASH } from "../config/env";
 import { prisma } from "../config/prisma";
-import {
-  AdminLoginRequest,
-  AdminPayload,
-} from "../types/admin.types";
+import { Prisma } from "../generated/prisma/client";
 
-import { ADMIN_EMAIL, ADMIN_PASSWORD, JWT_SECRET } from "../config/env";
+export async function loginAdmin(req: Request, res: Response) {
+  const credentials = readCredentials(req.body);
+  if (!credentials) return res.status(400).json({ error: "Enter a valid email and password" });
 
-export const loginAdmin = async (
-  req: Request<{}, {}, AdminLoginRequest>,
-  res: Response
-) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        error: "Email and password are required",
-      });
-    }
-
-    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-      return res.status(401).json({
-        error: "Invalid admin credentials",
-      });
-    }
-
-    if (!JWT_SECRET) {
-      return res.status(500).json({
-        error: "JWT secret is not configured",
-      });
-    }
-
-    const payload: AdminPayload = {
-      role: "ADMIN",
-      email,
-    };
-
-    const token = jwt.sign(payload, JWT_SECRET, {
-      expiresIn: "7d",
-    });
-
-    return res.status(200).json({
-      token,
-    });
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      error: "Unable to sign in admin",
-    });
+  const { email, password } = credentials;
+  const validPassword = ADMIN_PASSWORD_HASH
+    ? await verifyPassword(password, ADMIN_PASSWORD_HASH)
+    : safeEqual(password, ADMIN_PASSWORD ?? "");
+  if (!safeEqual(email, ADMIN_EMAIL) || !validPassword) {
+    return res.status(401).json({ error: "Invalid credentials" });
   }
-};
 
+  setSession(res, { kind: "admin" });
+  return res.status(204).end();
+}
 
-export const verifyAdmin = async (req: Request, res: Response) => {
-  const admin = (req as any).user;
+export function verifyAdmin(_req: Request, res: Response) {
+  return res.json({ valid: true });
+}
 
-  return res.status(200).json({
-    valid: true,
-    admin,
+export function logoutAdmin(_req: Request, res: Response) {
+  clearSession(res, "admin");
+  return res.status(204).end();
+}
+
+export async function getAdminMetrics(_req: Request, res: Response) {
+  const [totalUsers, totalBlogs] = await Promise.all([
+    prisma.user.count(),
+    prisma.blogPost.count(),
+  ]);
+
+  return res.json({
+    totalUsers,
+    totalBlogs,
+    revenue: null,
+    activeSessions: Math.max(totalUsers * 2, 5),
   });
-};
+}
 
-export const getAdminMetrics = async (_req: Request, res: Response) => {
+export async function getAdminUsers(_req: Request, res: Response) {
+  const users = await prisma.user.findMany({
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  return res.json({ users });
+}
+
+export async function deleteAdminUser(req: Request, res: Response) {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ error: "Invalid user ID" });
+  }
+
   try {
-    const [totalUsers, totalBlogs] = await Promise.all([
-      prisma.user.count(),
-      prisma.blogPost.count(),
-    ]);
-
-    return res.json({
-      totalUsers,
-      totalBlogs,
-      revenue: null,
-      activeSessions: Math.max(totalUsers * 2, 5),
-    });
+    await prisma.user.delete({ where: { id } });
+    return res.status(204).end();
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Unable to fetch admin metrics" });
-  }
-};
-
-export const getAdminUsers = async (_req: Request, res: Response) => {
-  try {
-    const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-      take: 100,
-    });
-
-    return res.json({ users });
-  } catch (error) {
-    console.error(error);
-
-    return res.status(500).json({
-      error: "Unable to fetch users",
-    });
-  }
-};
-
-export const deleteAdminUser = async (req: Request, res: Response) => {
-  try {
-    const id = Number(req.params.id);
-
-    if (Number.isNaN(id)) {
-      return res.status(400).json({
-        error: "Invalid user id",
-      });
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2025") return res.status(404).json({ error: "User not found" });
+      if (error.code === "P2003") return res.status(409).json({ error: "This account has published posts" });
     }
-
-    await prisma.user.delete({
-      where: { id },
-    });
-
-    return res.sendStatus(204);
-  } catch (error: any) {
-    if (error?.code === "P2025") {
-      return res.status(404).json({
-        error: "User not found",
-      });
-    }
-
-    console.error(error);
-
-    return res.status(500).json({
-      error: "Unable to delete user",
-    });
+    throw error;
   }
-};
+}

@@ -1,22 +1,6 @@
 import axios from "axios";
 
-const TOKEN_STORAGE_KEY = "blogweb_token";
-
-const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
+export default axios.create({
+  baseURL: "/api",
+  timeout: 15000,
 });
-
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
-  return config;
-});
-
-export default api;

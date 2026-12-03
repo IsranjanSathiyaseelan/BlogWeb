@@ -57,8 +57,7 @@ const UserDashboard: React.FC = () => {
           setMonthlyActivity(activity);
           setCategoryDistribution(categories);
         }
-      } catch (err) {
-        console.error("Failed to load user dashboard:", err);
+      } catch {
 
         if (isMounted) {
           setError("Unable to load your dashboard. Please try again.");

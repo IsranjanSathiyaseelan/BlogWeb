@@ -1,7 +1,3 @@
-.env
-.env.local
-.env.test
-
 # Node modules
 node_modules/
 

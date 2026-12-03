@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AboutPage from "../pages/AboutPage";
 import AllBlogs from "../pages/AllBlogs";
 import BlogPostPage from "../pages/BlogPostPage";
@@ -24,6 +25,9 @@ import UserGuard from "../components/user/UserGuard";
 import UserLayout from "../components/user/UserLayout";
 
 const AppRoutes = () => {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
   return (
     <Routes>
       {/* Admin Login */}

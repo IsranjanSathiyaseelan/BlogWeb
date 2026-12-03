@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { BlogCardProps } from "../../../types/ui";
+import { formatPostDate } from "../../../utils/posts";
 import BlogCover from "../blogcover/BlogCover";
 import "./BlogCard.css";
 
@@ -14,11 +15,7 @@ const BlogCard = ({
   postId,
   isDummy,
 }: BlogCardProps) => {
-  const formattedDate = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(new Date(publishedAt));
+  const formattedDate = formatPostDate(publishedAt);
 
   const cardClassName = ["blogcard", `blogcard--${layout}`].join(" ");
 
@@ -71,8 +68,12 @@ const BlogCard = ({
           {/* Footer Metadata */}
           <div className="blogcard__footer">
             <div className="blogcard__meta" aria-label="Post metadata">
-              <time dateTime={publishedAt}>{formattedDate}</time>
-              <span className="blogcard__dot" aria-hidden="true">•</span>
+              {formattedDate && (
+                <>
+                  <time dateTime={publishedAt}>{formattedDate}</time>
+                  <span className="blogcard__dot" aria-hidden="true">•</span>
+                </>
+              )}
               <span>{readMinutes} min read</span>
             </div>
           </div>

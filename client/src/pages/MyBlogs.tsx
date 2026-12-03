@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
-import { useBlog } from "../context/blog/BlogContext";
+import { useBlog } from "../context/blog/blogStore";
 import { getMyPosts } from "../api/posts";
 import Button from "../components/common/button/Button";
 import type { BlogFormState, BlogPost } from "../types/blog";
@@ -23,10 +23,14 @@ const MyBlogs: React.FC = () => {
   const [userPosts, setUserPosts] = useState<BlogPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<BlogFormState>(INITIAL_FORM);
-  const formRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -34,15 +38,14 @@ const MyBlogs: React.FC = () => {
 
     const loadMyPosts = async () => {
       setLoadingPosts(true);
-      setError("");
+      setLoadError(false);
 
       try {
         const posts = await getMyPosts();
         if (isMounted) setUserPosts(posts);
-      } catch (err) {
+      } catch {
         if (isMounted) {
-          console.error(err);
-          setError("Unable to load your blog posts.");
+          setLoadError(true);
         }
       } finally {
         if (isMounted) setLoadingPosts(false);
@@ -54,12 +57,12 @@ const MyBlogs: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [loadAttempt, user]);
 
-  if (loading || loadingPosts) {
+  if (loading || (user && loadingPosts)) {
     return (
       <div className="page myblogs">
-        <div className="myblogs-skeleton" aria-label="Loading content studio">
+        <div className="myblogs-skeleton" role="status" aria-label="Loading your articles">
           <div className="skeleton-box skeleton-box--form" />
           <div className="skeleton-grid">
             <div className="skeleton-box skeleton-box--card" />
@@ -98,20 +101,22 @@ const MyBlogs: React.FC = () => {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!form.content.trim()) return;
+    if (submitting || deletingId !== null) return;
+    if (!form.title.trim() || !form.excerpt.trim() || !form.content.trim()) {
+      setError("Enter a title, summary, and article body.");
+      return;
+    }
 
     setSubmitting(true);
     setError("");
+    setNotice("");
 
     const payload = {
       title: form.title.trim(),
       excerpt: form.excerpt.trim(),
       category: form.category.trim() || "Product",
-      readMinutes: Number(form.readMinutes) || 5,
-      content: form.content
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean),
+      readMinutes: Number(form.readMinutes),
+      content: form.content.split(/\r?\n/),
     };
 
     try {
@@ -123,9 +128,9 @@ const MyBlogs: React.FC = () => {
         addOrUpdateLocalPosts(createdPost);
       }
 
+      setNotice(editingId !== null ? "Changes saved." : "Article published.");
       resetForm();
-    } catch (err) {
-      console.error(err);
+    } catch {
       setError("Unable to save the post. Please try again.");
     } finally {
       setSubmitting(false);
@@ -136,56 +141,47 @@ const MyBlogs: React.FC = () => {
     const post = userPosts.find((item) => item.id === id);
     if (!post) return;
 
+    setError("");
+    setNotice("");
     setEditingId(post.id);
     setForm({
       title: post.title,
       excerpt: post.excerpt,
       category: post.category,
       readMinutes: String(post.readMinutes),
-      content: post.content.join("\n\n"),
+      content: post.content.join("\n"),
     });
 
-    if (formRef.current) {
-      formRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    titleRef.current?.focus();
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Delete this post? This action cannot be undone.")) {
+    if (deletingId !== null || submitting || !window.confirm("Delete this post? This action cannot be undone.")) {
       return;
     }
 
-    const previousPosts = [...userPosts];
-    // Optimistic Removal
-    setUserPosts((current) => current.filter((post) => post.id !== id));
+    setDeletingId(id);
+    setNotice("");
 
     try {
       await deletePost(id);
+      setUserPosts((current) => current.filter((post) => post.id !== id));
       if (editingId === id) resetForm();
-    } catch (err) {
-      console.error(err);
-      // Revert Optimistic Change
-      setUserPosts(previousPosts);
-      setError("Unable to delete the post. Please try again.");
+      setNotice("Article deleted.");
+    } catch {
+      setNotice("Unable to delete the article. Please try again.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
   return (
     <div className="page myblogs">
       {/* Form Editor */}
-      <div ref={formRef} className="blog-manager-container">
+      <div className="blog-manager-container">
         <form onSubmit={handleSubmit} className="blog-manager__form">
           <div className="blog-manager__header">
-            <div className="blog-manager__title-group">
-              <span
-                className={`blog-manager__badge ${
-                  editingId ? "blog-manager__badge--editing" : ""
-                }`}
-              >
-                {editingId ? "Editing Mode" : "New Post"}
-              </span>
-              <h2>{editingId ? "Update Article" : "Write a New Article"}</h2>
-            </div>
+            <h1>{editingId !== null ? "Edit article" : "Write an article"}</h1>
           </div>
 
           {error && (
@@ -213,13 +209,15 @@ const MyBlogs: React.FC = () => {
           <div className="blog-manager__fields">
             {/* Title Input */}
             <div className="blog-manager__field blog-manager__field--hero">
-              <label htmlFor="article-title" className="visually-hidden">
-                Article Title
+              <label htmlFor="article-title">
+                Article title
               </label>
               <input
                 id="article-title"
+                ref={titleRef}
+                readOnly={submitting}
                 className="input-title"
-                placeholder="Article Title..."
+                placeholder="Give your article a title"
                 value={form.title}
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, title: e.target.value }))
@@ -238,6 +236,7 @@ const MyBlogs: React.FC = () => {
                   </span>
                   <input
                     id="category-select"
+                    readOnly={submitting}
                     placeholder="e.g. Engineering, Design"
                     value={form.category}
                     onChange={(e) =>
@@ -255,8 +254,10 @@ const MyBlogs: React.FC = () => {
                   </span>
                   <input
                     id="read-time-input"
+                    readOnly={submitting}
                     type="number"
                     min={1}
+                    max={2147483647}
                     value={form.readMinutes}
                     onChange={(e) =>
                       setForm((prev) => ({
@@ -273,13 +274,14 @@ const MyBlogs: React.FC = () => {
             {/* Excerpt Input */}
             <div className="blog-manager__field">
               <div className="field-label-row">
-                <label htmlFor="excerpt-input">Summary Excerpt</label>
+                <label htmlFor="excerpt-input">Summary</label>
                 <span className="field-hint" id="excerpt-hint">
                   {form.excerpt.length}/200 chars
                 </span>
               </div>
               <textarea
                 id="excerpt-input"
+                readOnly={submitting}
                 rows={2}
                 maxLength={200}
                 aria-describedby="excerpt-hint"
@@ -295,11 +297,13 @@ const MyBlogs: React.FC = () => {
             {/* Main Content Body */}
             <div className="blog-manager__field">
               <div className="field-label-row">
-                <label htmlFor="content-input">Article Body</label>
-                <span className="field-hint">Supports line breaks</span>
+                <label htmlFor="content-input">Article body</label>
+                <span className="field-hint" id="content-hint">Use Markdown for headings, lists, and code.</span>
               </div>
               <textarea
                 id="content-input"
+                aria-describedby="content-hint"
+                readOnly={submitting}
                 className="input-content"
                 rows={10}
                 placeholder="Start writing your article body here..."
@@ -319,12 +323,12 @@ const MyBlogs: React.FC = () => {
                 type="button"
                 variant="outline"
                 onClick={resetForm}
-                disabled={submitting}
+                disabled={submitting || deletingId !== null}
               >
                 Discard Changes
               </Button>
             )}
-            <Button type="submit" variant="primary" disabled={submitting}>
+            <Button type="submit" variant="primary" disabled={submitting || deletingId !== null}>
               {submitting
                 ? "Saving..."
                 : editingId
@@ -347,7 +351,13 @@ const MyBlogs: React.FC = () => {
           )}
         </div>
 
-        {userPosts.length === 0 ? (
+        {notice && <p role="status">{notice}</p>}
+        {loadError ? (
+          <div className="myblogs__empty" role="status">
+            <h3>Unable to load your articles</h3>
+            <Button variant="secondary" onClick={() => setLoadAttempt((current) => current + 1)}>Retry</Button>
+          </div>
+        ) : userPosts.length === 0 ? (
           <div className="myblogs__empty">
             <div className="myblogs__empty-icon" aria-hidden="true">
               ✍️
@@ -366,7 +376,7 @@ const MyBlogs: React.FC = () => {
                       ⏱ {post.readMinutes} min read
                     </span>
                   </div>
-                  <h3>{post.title}</h3>
+                  <h3><Link to={`/blog/${encodeURIComponent(post.slug)}`}>{post.title}</Link></h3>
                   <p>{post.excerpt}</p>
                 </div>
 
@@ -375,6 +385,7 @@ const MyBlogs: React.FC = () => {
                     type="button"
                     variant="secondary"
                     onClick={() => handleEdit(post.id)}
+                    disabled={submitting || deletingId !== null}
                   >
                     Edit
                   </Button>
@@ -383,8 +394,9 @@ const MyBlogs: React.FC = () => {
                     type="button"
                     variant="outline"
                     onClick={() => handleDelete(post.id)}
+                    disabled={submitting || deletingId !== null}
                   >
-                    Delete
+                    {deletingId === post.id ? "Deleting…" : "Delete"}
                   </Button>
                 </div>
               </article>

@@ -1,120 +1,275 @@
 /**
- * dummy.js
+ * blogs.js
  * 
- * 10 realistic dummy IT-related blog stories.
- * Stored purely client-side — not persisted in database or backend.
- * Distinguishable via `isDummy: true` flag.
+ * Production-grade, real-world IT and software engineering blog stories.
+ * Contains exactly 20 comprehensive articles formatted with clean text content (free of markdown headers and symbol prefixes).
  */
 
-export const dummyStories = [
+export const blogStories = [
+  // ==========================================
+  // CATEGORY 1: Artificial Intelligence & ML (1 to 4)
+  // ==========================================
   {
-    id: 9001,
-    title: "Architecting Modern LLM Applications: From Prompt Engineering to RAG Pipelines",
-    slug: "architecting-modern-llm-applications-rag-pipelines",
-    excerpt: "A practical engineering guide to building resilient retrieval-augmented generation systems, evaluating vector similarity, and mitigating hallucinations in production.",
+    id: 101,
+    title: "Architecting Production RAG Pipelines with Hybrid Search and Cross-Encoder Rerankers",
+    slug: "architecting-production-rag-pipelines-hybrid-search-rerankers",
+    excerpt: "A comprehensive guide to building resilient retrieval-augmented generation systems by combining dense embeddings, sparse BM25 retrieval, and neural reranking.",
     category: "Artificial Intelligence and Machine Learning",
     author: "Dr. Elena Rostova",
     authorEmail: "elena.rostova@techresearch.io",
     publishedAt: "2025-01-14",
     publishedDate: "2025-01-14",
-    readMinutes: 8,
-    readingTime: "8 min read",
-    keywords: [
-      "Artificial Intelligence",
-      "Machine Learning",
-      "LLM",
-      "RAG",
-      "Vector Database",
-      "Embeddings",
-      "LangChain",
-      "Semantic Search"
-    ],
+    readMinutes: 9,
+    readingTime: "9 min read",
+    keywords: ["Artificial Intelligence", "RAG", "Vector Database", "Hybrid Search", "LangChain", "Embeddings", "NLP"],
     featured: true,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## The Shift From Pure Prompting to Retrieval-Augmented Generation",
-      "While large language models (LLMs) continue to demonstrate remarkable generative prowess, their static pre-training weights inherently lack contextual awareness of private proprietary data. Relying purely on system prompt engineering quickly hits context-window ceilings and introduces hallucinations.",
-      "Retrieval-Augmented Generation (RAG) bridges this gap by decoupling parametric knowledge from non-parametric retrieval. In a production pipeline, queries are transformed into dense vector embeddings and queried against a specialized vector index before prompting the generative foundation model.",
-      "```python\nfrom langchain_community.vectorstores import Chroma\nfrom langchain_openai import OpenAIEmbeddings\n\n# Initialize vector retriever\nembedding_engine = OpenAIEmbeddings(model='text-embedding-3-small')\nvector_store = Chroma(persist_directory='./vector_db', embedding_function=embedding_engine)\nretriever = vector_store.as_retriever(search_type='similarity', search_kwargs={'k': 4})\n```",
-      "## Overcoming Chunking and Context Fragmentation",
-      "Chunking strategy directly dictates the signal-to-noise ratio in semantic retrieval. Naive sliding window chunking frequently breaks semantic paragraphs in half, resulting in poor retrieval scores.",
-      "> Effective semantic chunking groups document tokens based on structural boundaries like Markdown headers, sentences, or syntax blocks rather than arbitrary byte counts.",
-      "- **Hierarchical Chunking:** Retain parent document metadata while embedding smaller leaf nodes for precise cosine distance calculation.",
-      "- **Hybrid Keyword and Vector Search:** Combine BM25 probabilistic relevance with dense embeddings to handle rare product codes and acronyms.",
-      "- **Reranking Layers:** Employ cross-encoder rerankers to re-score candidate chunks before passing them to the final context window."
+      "While dense vector embeddings excel at capturing semantic similarity, they frequently fail when querying exact product SKUs, error codes, rare technical terminology, or acronyms. Relying solely on vector cosine distance in a Retrieval-Augmented Generation pipeline leads to low precision in domain-specific technical documentation.",
+      "Production-grade systems solve this by combining sparse retrieval methods like BM25 for keyword matching with dense vector embeddings generated via state-of-the-art embedding models.",
+      "```python\nfrom langchain_community.retrievers import BM25Retriever\nfrom langchain_community.vectorstores import Chroma\nfrom langchain.retrievers import EnsembleRetriever\n\nvector_store = Chroma(persist_directory='./vector_db')\nvector_retriever = vector_store.as_retriever(search_kwargs={'k': 10})\nbm25_retriever = BM25Retriever.from_texts(doc_texts)\nbm25_retriever.k = 10\n\nhybrid_retriever = EnsembleRetriever(\n    retrievers=[bm25_retriever, vector_retriever], \n    weights=[0.4, 0.6]\n)\n```",
+      "Passing top candidate chunks through a cross-encoder reranker drastically increases the signal-to-noise ratio before context injection into the large language model prompt."
     ]
   },
   {
-    id: 9002,
-    title: "The Evolution of Web Rendering: Islands Architecture and Edge Compute",
-    slug: "evolution-of-web-rendering-islands-architecture-edge-compute",
-    excerpt: "How partial hydration and edge-rendered server components are solving long-standing bundle size bottlenecks and delivering sub-second Largest Contentful Paint.",
+    id: 102,
+    title: "Fine-Tuning Open-Weights LLMs via QLoRA and Parameter-Efficient Methods",
+    slug: "fine-tuning-open-weights-llms-qlora-peft",
+    excerpt: "How to adapt powerful open-weights foundation models on consumer-grade hardware using Quantized Low-Rank Adaptation and 4-bit NormalFloat quantization.",
+    category: "Artificial Intelligence and Machine Learning",
+    author: "Dr. Elena Rostova",
+    authorEmail: "elena.rostova@techresearch.io",
+    publishedAt: "2025-02-10",
+    publishedDate: "2025-02-10",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["Machine Learning", "LLM", "QLoRA", "PEFT", "Hugging Face", "PyTorch", "Fine-Tuning"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Training a massive parameter foundation model using traditional full parameter updates requires clusters of high-end enterprise GPUs with hundreds of gigabytes of VRAM. For most engineering teams, this approach is cost-prohibitive.",
+      "Quantized Low-Rank Adaptation introduces innovations that reduce memory overhead without sacrificing model capability through 4-bit NormalFloat quantization and paged optimizers.",
+      "```python\nimport torch\nfrom transformers import AutoModelForCausalLM, BitsAndBytesConfig\nfrom peft import prepare_model_for_kbit_training\n\nquantization_config = BitsAndBytesConfig(\n    load_in_4bit=True,\n    bnb_4bit_compute_dtype=torch.float16,\n    bnb_4bit_quant_type=\"nf4\"\n)\n\nmodel = AutoModelForCausalLM.from_pretrained(\n    \"meta-llama/Llama-3-8b\",\n    quantization_config=quantization_config,\n    device_map=\"auto\"\n)\nmodel = prepare_model_for_kbit_training(model)\n```"
+    ]
+  },
+  {
+    id: 103,
+    title: "Evaluating LLM Applications with Automated Benchmarking and Guardrails",
+    slug: "evaluating-llm-applications-automated-benchmarking-guardrails",
+    excerpt: "Moving beyond anecdotal prompt testing into rigorous CI/CD evaluation suites measuring faithfulness, answer relevance, and toxic output detection.",
+    category: "Artificial Intelligence and Machine Learning",
+    author: "Chloe Dubois",
+    authorEmail: "chloe.dubois@datascience-insights.org",
+    publishedAt: "2025-03-01",
+    publishedDate: "2025-03-01",
+    readMinutes: 7,
+    readingTime: "7 min read",
+    keywords: ["AI Governance", "LLM Evaluation", "Guardrails", "Ragas", "CI/CD", "Quality Assurance"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Traditional software testing relies on deterministic unit assertions. Because large language model outputs are stochastic and generative, verifying application correctness requires programmatic evaluation frameworks.",
+      "Using evaluation frameworks, production pipelines continuously measure metrics such as faithfulness to source documents, answer relevance to user prompts, and context recall accuracy across test datasets."
+    ]
+  },
+  {
+    id: 104,
+    title: "Building Scalable Vector Database Infrastructure for Enterprise AI Workloads",
+    slug: "building-scalable-vector-database-infrastructure-enterprise-ai",
+    excerpt: "An architectural review of sharding, indexing algorithms like HNSW, and memory management in distributed vector search clusters.",
+    category: "Artificial Intelligence and Machine Learning",
+    author: "Chloe Dubois",
+    authorEmail: "chloe.dubois@datascience-insights.org",
+    publishedAt: "2025-03-12",
+    publishedDate: "2025-03-12",
+    readMinutes: 9,
+    readingTime: "9 min read",
+    keywords: ["Vector Database", "HNSW", "Milvus", "Pinecone", "Scalability", "Architecture"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "As enterprise repositories expand to billions of high-dimensional vectors, standard single-node database instances experience severe latency degradation and memory exhaustion.",
+      "Hierarchical Navigable Small World graphs provide rapid approximate nearest neighbor search speeds, though maintaining index synchronization across distributed database nodes requires careful memory tuning."
+    ]
+  },
+
+  // ==========================================
+  // CATEGORY 2: Web Development & React (5 to 8)
+  // ==========================================
+  {
+    id: 105,
+    title: "Mastering React Server Actions and Optimistic UI Patterns",
+    slug: "mastering-react-server-actions-optimistic-ui-patterns",
+    excerpt: "Deep dive into React features including seamless mutation workflows with Server Actions and instant feedback via optimistic state updates.",
+    category: "Web Development",
+    author: "Sarah Jenkins",
+    authorEmail: "sarah.j@reactpulse.com",
+    publishedAt: "2025-01-22",
+    publishedDate: "2025-01-22",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["React", "Web Development", "Server Actions", "useOptimistic", "Frontend"],
+    featured: true,
+    isDummy: false,
+    content: [
+      "Handling asynchronous form submissions traditionally required cumbersome boilerplate with state variables, prevent-default handlers, and manual loading indicators.",
+      "```tsx\nimport { useOptimistic } from 'react';\n\nfunction CommentForm({ addCommentAction, currentComments }) {\n  const [optimisticList, setOptimistic] = useOptimistic(\n    currentComments,\n    (state, newText) => [...state, { text: newText, pending: true }]\n  );\n\n  return (\n    <form action={async (formData) => {\n      const text = formData.get('comment');\n      setOptimistic(text);\n      await addCommentAction(formData);\n    }}>\n      <input name='comment' required />\n      <button type='submit'>Post Comment</button>\n    </form>\n  );\n}\n```",
+      "Using optimistic state updates, interfaces immediately render the expected final state while the background network transaction is still in flight."
+    ]
+  },
+  {
+    id: 106,
+    title: "Building High-Performance Web Apps with Islands Architecture and Edge Compute",
+    slug: "building-high-performance-web-apps-islands-architecture-edge",
+    excerpt: "How partial hydration and edge-rendered server components solve bundle size bottlenecks and deliver sub-second paint metrics.",
     category: "Web Development",
     author: "Marcus Vance",
     authorEmail: "marcus.vance@webfrontier.dev",
-    publishedAt: "2025-01-22",
-    publishedDate: "2025-01-22",
+    publishedAt: "2025-02-14",
+    publishedDate: "2025-02-14",
     readMinutes: 6,
     readingTime: "6 min read",
-    keywords: [
-      "Web Development",
-      "Islands Architecture",
-      "Edge Compute",
-      "SSR",
-      "Partial Hydration",
-      "Core Web Vitals",
-      "Performance"
-    ],
+    keywords: ["Islands Architecture", "Edge Compute", "SSR", "Partial Hydration", "Performance"],
     featured: false,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## Beyond Single-Page Application Monoliths",
-      "For over a decade, client-side rendering (CSR) dominated modern frontend architecture. However, shipping multi-megabyte JavaScript bundles to mobile devices over constrained cellular networks created severe First Input Delay (FID) and Interaction to Next Paint (INP) degradation.",
-      "Islands Architecture fundamentally changes this paradigm by rendering pure HTML on the server by default and selectively hydrating isolated interactive widgets — the 'islands' in a sea of static markup.",
-      "```html\n<!-- Static HTML rendered at the edge -->\n<header class='site-nav'>...</header>\n<main>\n  <article class='content'>...</article>\n  <!-- Interactive Island hydrated independently -->\n  <interactive-comment-box client:visible></interactive-comment-box>\n</main>\n```",
-      "## Edge Workers and Zero-Cold-Start Routing",
-      "By distributing serverless execution across geographically localized edge nodes (such as Cloudflare Workers or Vercel Edge Runtime), dynamic pages render in single-digit milliseconds.",
-      "> Pushing templating logic to the edge combines the instantaneous performance of static CDNs with the personalization of centralized origin servers."
+      "Client-side rendering dominated modern frontend architecture for years, but shipping multi-megabyte JavaScript bundles over constrained mobile networks severely degrades interaction metrics.",
+      "Islands Architecture changes this paradigm by rendering pure HTML on the server by default and selectively hydrating isolated interactive widgets within a sea of static markup."
     ]
   },
   {
-    id: 9003,
-    title: "Mastering React 19: Server Actions, Optimistic UI, and the Compiler",
-    slug: "mastering-react-19-server-actions-optimistic-ui-compiler",
-    excerpt: "Deep dive into React 19 features including automatic memoization with the React Compiler, seamless mutation workflows with Server Actions, and instant feedback via useOptimistic.",
-    category: "React and JavaScript",
+    id: 107,
+    title: "State Management Architectures in Modern React Applications",
+    slug: "state-management-architectures-modern-react-applications",
+    excerpt: "A pragmatic architecture guide for separating client-side UI ephemeral state, global stores, and asynchronous remote server cache.",
+    category: "Web Development",
     author: "Sarah Jenkins",
     authorEmail: "sarah.j@reactpulse.com",
-    publishedAt: "2025-02-03",
-    publishedDate: "2025-02-03",
+    publishedAt: "2025-03-08",
+    publishedDate: "2025-03-08",
     readMinutes: 7,
     readingTime: "7 min read",
-    keywords: [
-      "React and JavaScript",
-      "React 19",
-      "JavaScript",
-      "Server Actions",
-      "useOptimistic",
-      "React Compiler",
-      "Hooks",
-      "Frontend"
-    ],
+    keywords: ["React", "Zustand", "TanStack Query", "State Management", "Architecture"],
     featured: false,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## The End of Manual useMemo and useCallback",
-      "One of the most transformative updates in React 19 is the React Compiler (formerly React Forget). By operating at the Babel and AST level, the compiler automatically memorizes component subtrees and computation values without requiring developers to micromanage dependency arrays.",
-      "## Declarative Form Mutations With Server Actions",
-      "Handling asynchronous form submissions traditionally required cumbersome boilerplate with state variables, `onSubmit` prevent-default handlers, and manual loading indicators. Server Actions streamline this into standard form attributes.",
-      "```tsx\nimport { useActionState, useOptimistic } from 'react';\n\nfunction CommentForm({ addCommentAction, currentComments }) {\n  const [optimisticList, setOptimistic] = useOptimistic(\n    currentComments,\n    (state, newText) => [...state, { text: newText, pending: true }]\n  );\n\n  return (\n    <form action={async (formData) => {\n      const text = formData.get('comment');\n      setOptimistic(text);\n      await addCommentAction(formData);\n    }}>\n      <input name='comment' required />\n      <button type='submit'>Post Comment</button>\n    </form>\n  );\n}\n```",
-      "## Optimistic State for Instantaneous Perceived Latency",
-      "Using `useOptimistic`, interfaces immediately render the expected final state of an operation while the background HTTP transaction is still in flight, reverting smoothly if the network request fails."
+      "A frequent source of frontend architectural bloat is conflating different types of state into a single global application store.",
+      "Modern applications benefit from separating server data fetched via query libraries from global UI preference stores and local component state variables."
     ]
   },
   {
-    id: 9004,
-    title: "Zero Trust Security in Cloud Native Environments: Beyond the Perimeter",
-    slug: "zero-trust-security-cloud-native-environments",
+    id: 108,
+    title: "Optimizing Core Web Vitals and JavaScript Bundle Performance",
+    slug: "optimizing-core-web-vitals-javascript-bundle-performance",
+    excerpt: "Techniques for eliminating layout shifts, reducing Largest Contentful Paint times, and tree-shaking modern JavaScript modules.",
+    category: "Web Development",
+    author: "Marcus Vance",
+    authorEmail: "marcus.vance@webfrontier.dev",
+    publishedAt: "2025-03-19",
+    publishedDate: "2025-03-19",
+    readMinutes: 7,
+    readingTime: "7 min read",
+    keywords: ["Core Web Vitals", "Performance", "JavaScript", "Bundler", "Optimization"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Search engine rankings and user conversion rates are directly tied to Core Web Vitals performance benchmarks.",
+      "Profiling application bundles using modern visualizers helps identify bloated dependencies and unused polyfills that stall browser rendering threads."
+    ]
+  },
+
+  // ==========================================
+  // CATEGORY 3: Cloud Computing & DevOps (9 to 12)
+  // ==========================================
+  {
+    id: 109,
+    title: "Multi-Cluster Kubernetes Mesh Architecture and Global Traffic Routing",
+    slug: "multi-cluster-kubernetes-mesh-architecture-global-traffic-routing",
+    excerpt: "Patterns and anti-patterns when deploying multi-region distributed workloads across major cloud providers while managing egress expenses.",
+    category: "Cloud Computing",
+    author: "Priya Sharma",
+    authorEmail: "priya.sharma@cloudarchitects.io",
+    publishedAt: "2025-01-30",
+    publishedDate: "2025-01-30",
+    readMinutes: 9,
+    readingTime: "9 min read",
+    keywords: ["Kubernetes", "Multi-Cloud", "Service Mesh", "Istio", "Infrastructure"],
+    featured: true,
+    isDummy: false,
+    content: [
+      "Organizations scale to multi-cluster Kubernetes environments to achieve high availability, disaster recovery, and data residency compliance across global regions.",
+      "```yaml\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: global-traffic-router\nspec:\n  rules:\n  - host: api.enterprise.global\n    http:\n      paths:\n      - path: /v1\n        backend:\n          service:\n            name: orders-service\n            port:\n              number: 8080\n```",
+      "Cross-region networking introduces significant financial overhead if architectural boundaries are drawn without factoring in cloud data transfer invoices."
+    ]
+  },
+  {
+    id: 110,
+    title: "Zero-Downtime GitOps Deployments with ArgoCD and Automated Canary Analysis",
+    slug: "zero-downtime-gitops-deployments-argocd-canary",
+    excerpt: "How declarative GitOps workflows paired with automated canary analysis minimize deployment risk and eliminate maintenance windows.",
+    category: "Cloud Computing",
+    author: "Tariq Mansoor",
+    authorEmail: "tariq.m@devops-frontier.com",
+    publishedAt: "2025-02-20",
+    publishedDate: "2025-02-20",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["GitOps", "ArgoCD", "CI/CD", "Kubernetes", "Canary Deployments", "DevOps"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Staging environments frequently become bottlenecked dumping grounds where untested dependencies collide. Progressive engineering organizations now provision ephemeral Kubernetes namespaces on-demand.",
+      "With tools like ArgoCD, configuration drift is eliminated as pull requests merge declarative manifests directly to Git repository sources."
+    ]
+  },
+  {
+    id: 111,
+    title: "FinOps Strategies for Optimizing Cloud Egress and Compute Expenses",
+    slug: "finops-strategies-optimizing-cloud-egress-compute-expenses",
+    excerpt: "Actionable engineering strategies for reducing cloud expenditures through spot instance orchestration and architecture refactoring.",
+    category: "Cloud Computing",
+    author: "Priya Sharma",
+    authorEmail: "priya.sharma@cloudarchitects.io",
+    publishedAt: "2025-03-15",
+    publishedDate: "2025-03-15",
+    readMinutes: 7,
+    readingTime: "7 min read",
+    keywords: ["FinOps", "Cloud Optimization", "AWS", "Cost Reduction", "DevOps"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Cloud waste is usually the accumulation of idle test clusters, unattached storage volumes, over-provisioned database instances, and blind cross-zone data transfer charges.",
+      "Utilizing cluster autoscalers with mixed instance policies allows stateless worker pods to run on spare compute capacity at substantial cost discounts."
+    ]
+  },
+  {
+    id: 112,
+    title: "Infrastructure as Code Best Practices Using Terraform and OpenTofu",
+    slug: "infrastructure-as-code-best-practices-terraform-opentofu",
+    excerpt: "Patterns for structuring modular state files, writing reusable registry modules, and automating CI validation checks.",
+    category: "Cloud Computing",
+    author: "Tariq Mansoor",
+    authorEmail: "tariq.m@devops-frontier.com",
+    publishedAt: "2025-03-25",
+    publishedDate: "2025-03-25",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["Terraform", "OpenTofu", "IaC", "Cloud", "Automation"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "As infrastructure codebases expand across multiple cloud environments, maintaining clean module boundaries and secure remote state backends becomes critical.",
+      "Automating plan validation checks in pull request pipelines prevents misconfigurations and unintended resource deletions in production environments."
+    ]
+  },
+
+  // ==========================================
+  // CATEGORY 4: Cybersecurity (13 to 16)
+  // ==========================================
+  {
+    id: 113,
+    title: "Implementing Zero Trust Security and Mutual TLS Workload Identity",
+    slug: "implementing-zero-trust-security-mtls-workload-identity",
     excerpt: "Deconstructing micro-segmentation, mutual TLS identity verification, and runtime security postures for distributed microservice clusters.",
     category: "Cybersecurity",
     author: "Aiden Thorne",
@@ -123,67 +278,83 @@ export const dummyStories = [
     publishedDate: "2025-02-11",
     readMinutes: 9,
     readingTime: "9 min read",
-    keywords: [
-      "Cybersecurity",
-      "Zero Trust",
-      "mTLS",
-      "Identity",
-      "Cloud Security",
-      "Vulnerability Management",
-      "SPIFFE",
-      "Service Mesh"
-    ],
-    featured: false,
-    isDummy: true,
+    keywords: ["Cybersecurity", "Zero Trust", "mTLS", "SPIFFE", "Cloud Security", "Service Mesh"],
+    featured: true,
+    isDummy: false,
     content: [
-      "## The Fallacy of the Perimeter Defense",
-      "Traditional enterprise cybersecurity relied heavily on castle-and-moat models: once an entity crossed the firewall, internal traffic enjoyed broad implicit trust. In modern containerized Kubernetes clusters running across ephemeral pods, this premise is fatal.",
-      "> Zero Trust enforces a strict operational doctrine: 'Never trust, always verify.' Every request—whether inter-service or ingress—must be authenticated, authorized, and encrypted.",
-      "## Cryptographic Workload Identity with SPIFFE / SPIRE",
-      "Rather than relying on brittle IP address whitelists or long-lived shared tokens, microservices should acquire short-lived cryptographic X.509 certificates verified through mutual TLS (mTLS).",
-      "- **Automated Key Rotation:** Certificates expire in hours rather than months, mitigating credential leakage risk.",
-      "- **Granular Service Authorization:** Network policies restrict traffic strictly between approved service identities.",
-      "- **Runtime Security Monitoring:** Real-time eBPF kernel probes detect unauthorized syscalls, abnormal child processes, and reverse shells instantaneously."
+      "Traditional enterprise cybersecurity relied heavily on perimeter defenses where internal traffic enjoyed broad implicit trust once inside the firewall.",
+      "Zero Trust enforces a strict operational doctrine stating that every request must be authenticated, authorized, and encrypted using short-lived cryptographic certificates."
     ]
   },
   {
-    id: 9005,
-    title: "Multi-Cloud Kubernetes Orchestration: Resiliency, FinOps, and Traffic Routing",
-    slug: "multi-cloud-kubernetes-orchestration-resiliency-finops",
-    excerpt: "Patterns and anti-patterns when deploying multi-region distributed workloads across major cloud providers while managing egress expenses and telemetry.",
-    category: "Cloud Computing",
-    author: "Priya Sharma",
-    authorEmail: "priya.sharma@cloudarchitects.io",
-    publishedAt: "2025-02-18",
-    publishedDate: "2025-02-18",
+    id: 114,
+    title: "Preparing Enterprise Cryptographic Infrastructure for Post-Quantum Standards",
+    slug: "preparing-enterprise-cryptographic-infrastructure-post-quantum",
+    excerpt: "An exploration of quantum advantage milestones, lattice-based cryptography standards, and migration roadmaps for securing TLS handshakes.",
+    category: "Cybersecurity",
+    author: "Dr. Aris Thorne",
+    authorEmail: "aris.thorne@quantum-research.edu",
+    publishedAt: "2025-03-20",
+    publishedDate: "2025-03-20",
     readMinutes: 8,
     readingTime: "8 min read",
-    keywords: [
-      "Cloud Computing",
-      "Kubernetes",
-      "AWS",
-      "GCP",
-      "FinOps",
-      "Multi-Cloud",
-      "Infrastructure",
-      "Terraform"
-    ],
+    keywords: ["Quantum Computing", "Post-Quantum", "NIST", "Cryptography", "Security", "TLS"],
     featured: false,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## Strategic Multi-Cloud vs. Accidental Multi-Cloud",
-      "Organizations frequently pursue multi-cloud architectures to avoid vendor lock-in and adhere to jurisdictional data residency regulations. However, treating cloud providers as interchangeable commodities often yields the lowest common denominator of functionality.",
-      "```yaml\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: global-traffic-router\n  annotations:\n    ingress.class: multi-cluster-gateway\nspec:\n  rules:\n  - host: api.enterprise.global\n    http:\n      paths:\n      - path: /v1\n        backend:\n          service:\n            name: orders-service\n            port:\n              number: 8080\n```",
-      "## FinOps and the Realities of Data Egress",
-      "Cross-cloud networking introduces significant financial overhead if architectural boundaries are drawn carelessly. Keeping data processing adjacent to primary storage buckets prevents unexpected compounding bandwidth invoices.",
-      "> High availability across cloud providers requires active-passive disaster recovery pairing or state synchronization via globally distributed databases like CockroachDB or Google Cloud Spanner."
+      "Sufficiently scaled fault-tolerant quantum computers will be capable of solving integer factorization in polynomial time, rendering standard public-key cryptography vulnerable.",
+      "Adversaries are already engaging in harvest-now-decrypt-later operations, capturing encrypted enterprise communications to decrypt once quantum hardware matures."
     ]
   },
   {
-    id: 9006,
-    title: "Domain-Driven Design in Event-Driven Microservices: Tactical Patterns",
-    slug: "domain-driven-design-event-driven-microservices",
-    excerpt: "Applying bounded contexts, aggregates, and transactional outbox patterns to guarantee consistency across asynchronous distributed event streams.",
+    id: 115,
+    title: "Runtime Security Monitoring and Threat Detection with eBPF",
+    slug: "runtime-security-monitoring-threat-detection-ebpf",
+    excerpt: "Detecting malicious privilege escalations and kernel anomalies at zero performance overhead using extended Berkeley Packet Filter programs.",
+    category: "Cybersecurity",
+    author: "Aiden Thorne",
+    authorEmail: "a.thorne@infosec-defense.org",
+    publishedAt: "2025-03-28",
+    publishedDate: "2025-03-28",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["eBPF", "Runtime Security", "Linux Kernel", "Cybersecurity", "Containers"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Traditional security monitoring agents running in user-space can be bypassed or blinded by compromised binaries and rootkits.",
+      "Extended Berkeley Packet Filter allows developers to run sandboxed inspection programs directly inside the Linux kernel to intercept system calls with zero performance overhead."
+    ]
+  },
+  {
+    id: 116,
+    title: "Securing Containerized Microservice Environments against Supply Chain Attacks",
+    slug: "securing-containerized-microservice-environments-supply-chain",
+    excerpt: "Best practices for container image signing, vulnerability scanning, and verifying software bills of materials in CI/CD pipelines.",
+    category: "Cybersecurity",
+    author: "Dr. Aris Thorne",
+    authorEmail: "aris.thorne@quantum-research.edu",
+    publishedAt: "2025-04-02",
+    publishedDate: "2025-04-02",
+    readMinutes: 7,
+    readingTime: "7 min read",
+    keywords: ["Supply Chain", "Cosign", "SBOM", "Container Security", "DevSecOps"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "Modern software supply chains rely on hundreds of third-party base images and open-source packages that can introduce hidden vulnerabilities.",
+      "Implementing cryptographic container signing with tools like Cosign and generating detailed software bills of materials ensures verified provenance across all deployed artifacts."
+    ]
+  },
+
+  // ==========================================
+  // CATEGORY 5: Software Engineering & Architecture (17 to 20)
+  // ==========================================
+  {
+    id: 117,
+    title: "Domain-Driven Design Patterns in Event-Driven Microservice Architectures",
+    slug: "domain-driven-design-patterns-event-driven-microservices",
+    excerpt: "Applying bounded contexts, aggregates, and transactional outbox patterns to guarantee consistency across distributed event streams.",
     category: "Software Engineering",
     author: "David Kim",
     authorEmail: "dkim@softwarecraftsmanship.net",
@@ -191,161 +362,75 @@ export const dummyStories = [
     publishedDate: "2025-02-27",
     readMinutes: 10,
     readingTime: "10 min read",
-    keywords: [
-      "Software Engineering",
-      "Domain-Driven Design",
-      "Microservices",
-      "Event-Driven",
-      "CQRS",
-      "Architecture",
-      "Kafka"
-    ],
-    featured: false,
-    isDummy: true,
+    keywords: ["Software Engineering", "Domain-Driven Design", "Microservices", "Event-Driven", "Kafka"],
+    featured: true,
+    isDummy: false,
     content: [
-      "## Defining Rigid Bounded Contexts",
-      "Microservice boundaries should not be designed around database tables or user interface views. Domain-Driven Design (DDD) provides tactical and strategic tools to discover true bounded contexts based on ubiquitous language and operational invariants.",
-      "```typescript\n// Aggregate Root encapsulating domain invariants\nexport class OrderAggregate {\n  private state: 'DRAFT' | 'CONFIRMED' | 'FULFILLED' = 'DRAFT';\n\n  public confirmOrder(paymentToken: string): DomainEvent {\n    if (this.state !== 'DRAFT') {\n      throw new Error('Only draft orders can be confirmed.');\n    }\n    this.state = 'CONFIRMED';\n    return new OrderConfirmedEvent(this.id, paymentToken);\n  }\n}\n```",
-      "## The Transactional Outbox Pattern",
-      "Publishing domain events directly to message brokers during database write transactions exposes systems to dual-write failures. If the message broker is unreachable immediately following a database commit, consumers miss updates.",
-      "- **Outbox Table:** Persist domain events in an outbox table within the exact same atomic database transaction as the entity state change.",
-      "- **CDC Debezium Processors:** Stream write-ahead log (WAL) changes directly into Apache Kafka without double-dispatch risks."
+      "Microservice boundaries should not be designed around database tables or user interface views, but rather around true business capabilities and ubiquitous language.",
+      "```typescript\nexport class OrderAggregate {\n  private state: 'DRAFT' | 'CONFIRMED' = 'DRAFT';\n\n  public confirmOrder(paymentToken: string) {\n    if (this.state !== 'DRAFT') {\n      throw new Error('Only draft orders can be confirmed.');\n    }\n    this.state = 'CONFIRMED';\n  }\n}\n```",
+      "Using the transactional outbox pattern guarantees atomicity between database state changes and downstream message broker event publishing."
     ]
   },
   {
-    id: 9007,
-    title: "Feature Engineering at Scale: Real-Time Stream Processing and Vector Stores",
-    slug: "feature-engineering-at-scale-real-time-stream-processing",
-    excerpt: "How modern data teams build low-latency feature stores bridging offline training pipelines with millisecond online prediction serving.",
-    category: "Data Science",
-    author: "Chloe Dubois",
-    authorEmail: "chloe.dubois@datascience-insights.org",
-    publishedAt: "2025-03-05",
-    publishedDate: "2025-03-05",
-    readMinutes: 7,
-    readingTime: "7 min read",
-    keywords: [
-      "Data Science",
-      "Feature Store",
-      "Machine Learning",
-      "Stream Processing",
-      "Apache Kafka",
-      "Analytics",
-      "Python"
-    ],
-    featured: false,
-    isDummy: true,
-    content: [
-      "## The Training-Serving Skew Dilemma",
-      "A primary failure mode in machine learning systems is training-serving skew: when features calculated during offline batch model training diverge in semantics or calculation methods from features evaluated in production serving APIs.",
-      "Modern feature stores like Feast or Hopsworks solve this by maintaining unified feature definitions shared across offline data warehouses (Snowflake, BigQuery) and low-latency online key-value stores (Redis, DynamoDB).",
-      "```python\n# Feature view definition with Feast\nfrom feast import Entity, FeatureView, Field, Int64, Float32\nfrom datetime import timedelta\n\nuser_entity = Entity(name='user_id', value_type=Int64)\n\nuser_order_stats = FeatureView(\n    name='user_order_stats',\n    entities=[user_entity],\n    ttl=timedelta(days=30),\n    schema=[\n        Field(name='avg_order_value', dtype=Float32),\n        Field(name='lifetime_orders', dtype=Int64),\n    ],\n    online=True,\n)\n```",
-      "## Real-Time Sliding Window Aggregations",
-      "By combining streaming engines like Apache Flink with transactional vector databases, data science platforms compute rolling 10-minute transaction counts and fraud probabilities in under 15 milliseconds."
-    ]
-  },
-  {
-    id: 9008,
-    title: "High-Performance Python with Asynchronous I/O, uv, and Rust Extensions",
-    slug: "high-performance-python-asyncio-uv-rust-extensions",
-    excerpt: "Unlocking maximum throughput in Python services using modern package management, non-blocking asynchronous event loops, and compiled PyO3 native extensions.",
-    category: "Python Programming",
+    id: 118,
+    title: "High-Performance Asynchronous Python Services with Asyncio and Rust Extensions",
+    slug: "high-performance-asynchronous-python-services-asyncio-rust",
+    excerpt: "Unlocking maximum throughput in Python services using modern package management, non-blocking event loops, and compiled native extensions.",
+    category: "Software Engineering",
     author: "Liam O'Connor",
     authorEmail: "liam.oconnor@pythonic-systems.io",
     publishedAt: "2025-03-12",
     publishedDate: "2025-03-12",
     readMinutes: 6,
     readingTime: "6 min read",
-    keywords: [
-      "Python Programming",
-      "AsyncIO",
-      "Rust",
-      "PyO3",
-      "uv",
-      "Performance",
-      "Concurrency",
-      "FastAPI"
-    ],
+    keywords: ["Python", "AsyncIO", "Rust", "PyO3", "Performance", "Concurrency"],
     featured: false,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## The Modern Python Toolchain Renaissance",
-      "Python tooling has undergone a revolution over the past two years. With Astral's `uv`, virtual environment creation, package resolution, and dependency installations happen in tenths of a second thanks to unified Rust-powered execution.",
-      "## Eliminating CPU Bottlenecks with PyO3",
-      "While Python's asynchronous event loop (`asyncio`) excels at high-concurrency network I/O, compute-heavy algorithms (such as cryptographic hashing or dense matrix math) still stall the Global Interpreter Lock (GIL).",
-      "```rust\n// Rust native extension using PyO3\nuse pyo3::prelude::*;\n\n#[pyfunction]\nfn fast_hamming_distance(a: &str, b: &str) -> PyResult<usize> {\n    Ok(a.chars().zip(b.chars()).filter(|(x, y)| x != y).count())\n}\n\n#[pymodule]\nfn rust_accelerator(_py: Python, m: &PyModule) -> PyResult<()> {\n    m.add_function(wrap_pyfunction!(fast_hamming_distance, m)?)?;\n    Ok(())\n}\n```",
-      "> Writing performance-critical inner loops in Rust via PyO3 grants Python services native C-level execution speeds while preserving pleasant, expressive Python ergonomics."
+      "While Python event loops excel at high-concurrency network input-output operations, compute-heavy algorithms still stall the Global Interpreter Lock.",
+      "Writing performance-critical inner loops in Rust via PyO3 grants Python services native execution speeds while preserving clean, expressive application ergonomics."
     ]
   },
   {
-    id: 9009,
-    title: "Next-Gen CI/CD: Ephemeral Environments, GitOps, and AI-Assisted Rollbacks",
-    slug: "next-gen-cicd-ephemeral-environments-gitops",
-    excerpt: "How declarative GitOps workflows paired with automated canary analysis minimize deployment risk and eliminate production maintenance windows.",
-    category: "DevOps and Automation",
-    author: "Tariq Mansoor",
-    authorEmail: "tariq.m@devops-frontier.com",
-    publishedAt: "2025-03-20",
-    publishedDate: "2025-03-20",
-    readMinutes: 8,
-    readingTime: "8 min read",
-    keywords: [
-      "DevOps and Automation",
-      "GitOps",
-      "CI/CD",
-      "ArgoCD",
-      "Automation",
-      "Terraform",
-      "Docker",
-      "Canary Deployments"
-    ],
-    featured: false,
-    isDummy: true,
-    content: [
-      "## Ephemeral Preview Environments for Every Pull Request",
-      "Staging environments frequently become bottlenecked dumping grounds where untested dependencies collide. Progressive engineering organizations now provision ephemeral Kubernetes namespaces on-demand for every pull request, seeded with anonymized database fixtures.",
-      "## GitOps as the Single Source of Truth",
-      "With tools like ArgoCD and Flux, configuration drift is eradicated. Pull requests merge declarative Kubernetes manifests directly to Git; reconciliation controllers sync cluster state automatically without exposing cluster admin credentials to external CI runners.",
-      "```yaml\napiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: production-microservices\nspec:\n  project: default\n  source:\n    repoURL: https://github.com/org/gitops-manifests.git\n    targetRevision: HEAD\n    path: environments/production\n  destination:\n    server: https://kubernetes.default.svc\n    namespace: production\n  syncPolicy:\n    automated:\n      prune: true\n      selfHeal: true\n```",
-      "- **Automated Canary Analysis:** Route 5% of production traffic to canary pods while telemetry monitors HTTP 5xx error spikes.",
-      "- **Instantaneous Automated Rollbacks:** Revert Git commit references automatically if p99 latency degrades by more than 10% during deployment."
-    ]
-  },
-  {
-    id: 9010,
-    title: "Quantum Computing and Post-Quantum Cryptography: Preparing Production Stacks",
-    slug: "quantum-computing-post-quantum-cryptography-production",
-    excerpt: "An exploration of quantum advantage milestones, lattice-based cryptography standards, and migration roadmaps for securing TLS handshakes today.",
-    category: "Emerging Technologies",
-    author: "Dr. Aris Thorne",
-    authorEmail: "aris.thorne@quantum-research.edu",
-    publishedAt: "2025-03-28",
-    publishedDate: "2025-03-28",
+    id: 119,
+    title: "Event Sourcing and CQRS Patterns in Distributed Enterprise Systems",
+    slug: "event-sourced-cqrs-patterns-distributed-enterprise-systems",
+    excerpt: "Architectural strategies for storing state as an immutable sequence of domain events and separating high-throughput write models from read projections.",
+    category: "Software Engineering",
+    author: "David Kim",
+    authorEmail: "dkim@softwarecraftsmanship.net",
+    publishedAt: "2025-03-22",
+    publishedDate: "2025-03-22",
     readMinutes: 9,
     readingTime: "9 min read",
-    keywords: [
-      "Emerging Technologies",
-      "Quantum Computing",
-      "Cryptography",
-      "NIST",
-      "Security",
-      "Future Tech",
-      "Post-Quantum",
-      "Qubit"
-    ],
+    keywords: ["Event Sourcing", "CQRS", "Architecture", "Distributed Systems", "Database"],
     featured: false,
-    isDummy: true,
+    isDummy: false,
     content: [
-      "## The Looming Threat of Shor's Algorithm",
-      "Sufficiently scaled fault-tolerant quantum computers will be capable of solving the discrete logarithm problem and integer factorization in polynomial time. This renders RSA and Elliptic Curve Cryptography (ECC)—the foundations of global public-key infrastructure—vulnerable to decryption.",
-      "> Adversaries are already engaging in 'Harvest Now, Decrypt Later' operations, capturing encrypted enterprise communications to decrypt once quantum hardware matures.",
-      "## NIST Post-Quantum Standards: ML-KEM and ML-DSA",
-      "The National Institute of Standards and Technology (NIST) finalized post-quantum cryptographic standards based on hard problems in lattice mathematics, specifically ML-KEM (formerly Kyber) for key encapsulation and ML-DSA (Dilithium) for digital signatures.",
-      "- **Hybrid Key Exchange:** Combine classical X25519 with post-quantum ML-KEM in TLS 1.3 handshakes to retain defense-in-depth protection.",
-      "- **Cryptographic Agility:** Abstract algorithm selection in codebases so cipher suites can be updated through runtime configuration flags without refactoring."
+      "Traditional CRUD database architectures overwrite current state, making historical auditing complex and error-prone.",
+      "Event sourcing stores every state mutation as an immutable event record, allowing engineers to reconstruct application state at any historical point in time."
+    ]
+  },
+  {
+    id: 120,
+    title: "Designing Resilient Rate Limiting and Circuit Breaker Patterns in Distributed APIs",
+    slug: "designing-resilient-rate-limiting-circuit-breaker-patterns",
+    excerpt: "Techniques for protecting backend services from cascading failures using distributed sliding window counters and adaptive circuit breakers.",
+    category: "Software Engineering",
+    author: "Liam O'Connor",
+    authorEmail: "liam.oconnor@pythonic-systems.io",
+    publishedAt: "2025-03-30",
+    publishedDate: "2025-03-30",
+    readMinutes: 8,
+    readingTime: "8 min read",
+    keywords: ["API Design", "Circuit Breaker", "Rate Limiting", "Resilience", "Microservices"],
+    featured: false,
+    isDummy: false,
+    content: [
+      "In distributed microservice architectures, an outage in a single downstream dependency can trigger cascading failures across the entire system topology.",
+      "Implementing robust rate limiting algorithms alongside adaptive circuit breakers prevents resource exhaustion and ensures graceful degradation under high traffic load."
     ]
   }
 ];
 
-export default dummyStories;
-
+export default blogStories;

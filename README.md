@@ -39,7 +39,7 @@ BlogWeb is a modern full-stack blog application featuring a clean, blog-centric 
 - **Interactive Dashboards**: Modern SVG charts for publishing trends, category breakdowns, and user growth velocity.
 - **User Dashboard**: Personal overview displaying user profile, published articles count, monthly publishing velocity, and topic breakdown.
 - **Admin Dashboard**: System health overview featuring global metrics, platform activity charts, user growth metrics, user management, and posts management with author email search.
-- **JWT-Based Authentication**: Separate secure authentication flows for Users (`signup`, `login`, `me`) and Admin (`login`, `verify`).
+- **Session-based authentication**: Separate HttpOnly session cookies for readers, authors, and administrators.
 - **Post Management**: Create, edit, search, and delete blog posts with author metadata.
 - **Legal Pages**: About, Privacy Policy, Terms of Service, and Cookies Policy pages.
 
@@ -50,7 +50,7 @@ BlogWeb is a modern full-stack blog application featuring a clean, blog-centric 
 - **Frontend**: React 19, TypeScript, Vite, React Router 7, Axios, Vanilla CSS (Design Tokens & CSS Modules)
 - **ML / Algorithms**: Client-Side TF-IDF & Cosine Similarity vector engine, djb2 deterministic hashing
 - **Backend**: Node.js, Express, TypeScript, Prisma ORM, PostgreSQL
-- **Auth**: JSON Web Token (JWT)
+- **Auth**: Signed HttpOnly session cookies
 
 ---
 
@@ -109,11 +109,7 @@ ADMIN_PASSWORD=your_admin_password
 PORT=3000
 ```
 
-In the `client` folder (optional):
-
-```env
-VITE_API_BASE_URL=http://localhost:3000/api
-```
+The Vite dev server forwards `/api` to port 3000. Set the optional `API_PROXY_TARGET` in the client's ignored `.env` if your API runs on a different origin. Production serves the client and API from the same origin. See [server configuration](server/README.md) for production settings.
 
 ---
 
@@ -211,6 +207,7 @@ Base path: `/api`
 - `POST /api/signup` - Register a new user
 - `POST /api/login` - User login
 - `GET /api/me` - Get current user profile (Auth required)
+- `POST /api/logout` - Clear the user session cookie
 - `GET /api/posts` - List all blog posts
 - `GET /api/posts/my` - List current user's blog posts (Auth required)
 - `GET /api/posts/:slug` - Get a post by slug
@@ -227,7 +224,8 @@ Base path: `/api`
 
 ### Admin Routes
 - `POST /api/admin/login` - Authenticate admin (`{ email, password }`)
-- `GET /api/admin/verify` - Verify admin JWT token
+- `GET /api/admin/verify` - Verify the admin session
+- `POST /api/admin/logout` - Clear the admin session cookie
 - `GET /api/admin/metrics` - Total user count, total blogs count, active sessions
 - `GET /api/admin/users` - List all registered users (Admin Auth required)
 - `DELETE /api/admin/users/:id` - Delete a user (Admin Auth required)
